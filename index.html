@@ -1,0 +1,3413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo & Ventas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1c1b1a;
+    --surface:#262422;
+    --surface2:#302e2b;
+    --line:#3c3934;
+    --steel:#9ba3a6;
+    --steel-dim:#6f7577;
+    --copper:#c97c4c;
+    --copper-dark:#9c5c34;
+    --ok:#7fa88c;
+    --warn:#d3a04a;
+    --danger:#c05a4e;
+    --text:#ede9e2;
+    --text-dim:#a39c92;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    min-height:100vh;
+    display:flex;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* Punched-tag texture on background */
+  body::before{
+    content:'';
+    position:fixed; inset:0;
+    background-image:radial-gradient(var(--surface2) 1px, transparent 1px);
+    background-size:22px 22px;
+    opacity:0.35;
+    pointer-events:none;
+    z-index:0;
+  }
+  .app{ display:flex; width:100%; position:relative; z-index:1; }
+
+  /* Sidebar */
+  .sidebar{
+    width:220px;
+    min-width:220px;
+    background:var(--surface);
+    border-right:1px solid var(--line);
+    padding:24px 16px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    height:100vh;
+    position:sticky;
+    top:0;
+  }
+  .brand{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:1.15rem;
+    letter-spacing:-0.01em;
+    color:var(--text);
+    margin-bottom:4px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .brand .dot{ width:9px; height:9px; border-radius:2px; background:var(--copper); transform:rotate(45deg); }
+  .brand-sub{
+    font-family:var(--font-mono);
+    font-size:0.68rem;
+    color:var(--text-dim);
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    margin-bottom:26px;
+  }
+  .nav-item{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 12px;
+    border-radius:6px;
+    color:var(--text-dim);
+    cursor:pointer;
+    font-size:0.92rem;
+    font-weight:500;
+    border:1px solid transparent;
+    transition:background 0.15s, color 0.15s;
+  }
+  .nav-item .num{
+    font-family:var(--font-mono);
+    font-size:0.72rem;
+    color:var(--steel-dim);
+    width:18px;
+  }
+  .nav-item:hover{ background:var(--surface2); color:var(--text); }
+  .nav-item.active{
+    background:var(--surface2);
+    color:var(--text);
+    border-color:var(--line);
+  }
+  .nav-item.active .num{ color:var(--copper); }
+  .sidebar-foot{
+    margin-top:auto;
+    font-family:var(--font-mono);
+    font-size:0.68rem;
+    color:var(--steel-dim);
+    line-height:1.5;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+  }
+
+  /* Main */
+  .main{ flex:1; padding:32px 40px; max-width:1180px; }
+  .view{ display:none; }
+  .view.active{ display:block; animation:fadein .2s ease; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+
+  .view-header{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    margin-bottom:24px;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .view-title{ font-family:var(--font-display); font-weight:700; font-size:1.6rem; }
+  .view-desc{ color:var(--text-dim); font-size:0.88rem; margin-top:4px; }
+
+  .btn{
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:0.85rem;
+    padding:10px 18px;
+    border-radius:6px;
+    border:1px solid var(--line);
+    background:var(--surface2);
+    color:var(--text);
+    cursor:pointer;
+    transition:border-color .15s, transform .1s;
+  }
+  .btn:hover{ border-color:var(--steel-dim); }
+  .btn:active{ transform:scale(0.97); }
+  .btn-primary{
+    background:var(--copper);
+    border-color:var(--copper);
+    color:#1c1b1a;
+  }
+  .btn-primary:hover{ background:#d68b5c; border-color:#d68b5c; }
+  .btn-danger{ color:var(--danger); }
+  .btn-ghost{ background:transparent; border-color:transparent; padding:6px 8px; }
+
+  /* Stats row */
+  .stats-row{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:12px;
+    margin-bottom:28px;
+  }
+  .stat-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:16px 18px;
+    position:relative;
+    overflow:hidden;
+  }
+  .stat-card::after{
+    content:'';
+    position:absolute; top:12px; right:12px;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--copper);
+  }
+  .stat-label{
+    font-family:var(--font-mono);
+    font-size:0.68rem;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--text-dim);
+    margin-bottom:8px;
+  }
+  .stat-value{
+    font-family:var(--font-mono);
+    font-weight:700;
+    font-size:1.5rem;
+    color:var(--text);
+  }
+
+  /* Product grid */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(230px, 1fr));
+    gap:14px;
+  }
+  .product-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:16px;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .product-thumb{
+    width:100%;
+    height:130px;
+    border-radius:6px;
+    background:var(--surface2);
+    border:1px solid var(--line);
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .product-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .product-thumb .no-img{
+    font-family:var(--font-mono);
+    font-size:0.65rem;
+    color:var(--steel-dim);
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+  }
+  .image-picker{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .image-preview{
+    width:64px; height:64px;
+    border-radius:6px;
+    background:var(--surface2);
+    border:1px solid var(--line);
+    overflow:hidden;
+    flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .image-preview img{ width:100%; height:100%; object-fit:cover; }
+  .image-preview .no-img{ font-family:var(--font-mono); font-size:0.6rem; color:var(--steel-dim); }
+  .image-picker-actions{ display:flex; flex-wrap:wrap; gap:6px; flex:1; }
+  .image-picker-actions .btn{ font-size:0.78rem; padding:7px 10px; }
+  .product-card .tag-hole{
+    position:absolute; top:14px; right:14px;
+    width:10px; height:10px;
+    border-radius:50%;
+    background:var(--bg);
+    border:1px solid var(--line);
+  }
+  .product-cat{
+    font-family:var(--font-mono);
+    font-size:0.65rem;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--copper);
+  }
+  .product-name{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:1.05rem;
+    line-height:1.25;
+  }
+  .product-row{ display:flex; justify-content:space-between; align-items:baseline; font-size:0.82rem; color:var(--text-dim); }
+  .product-price{
+    font-family:var(--font-mono);
+    font-size:1.15rem;
+    font-weight:700;
+    color:var(--text);
+  }
+  .stock-pill{
+    font-family:var(--font-mono);
+    font-size:0.72rem;
+    padding:2px 8px;
+    border-radius:999px;
+    border:1px solid var(--line);
+  }
+  .stock-ok{ color:var(--ok); border-color:var(--ok); }
+  .stock-warn{ color:var(--warn); border-color:var(--warn); }
+  .stock-danger{ color:var(--danger); border-color:var(--danger); }
+  .card-actions{ display:flex; gap:6px; margin-top:4px; }
+  .card-actions .btn{ flex:1; padding:7px; font-size:0.78rem; }
+
+  .empty-state{
+    border:1px dashed var(--line);
+    border-radius:8px;
+    padding:40px 20px;
+    text-align:center;
+    color:var(--text-dim);
+    font-size:0.9rem;
+  }
+
+  /* Sales view */
+  .sale-form{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:20px;
+    display:grid;
+    grid-template-columns:2fr 1fr 1fr auto;
+    gap:12px;
+    align-items:end;
+    margin-bottom:24px;
+  }
+
+  /* Buscador y carrito de venta */
+  .search-results{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    max-height:340px;
+    overflow-y:auto;
+    margin-top:10px;
+  }
+  .search-result-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:7px;
+    padding:10px 12px;
+    cursor:pointer;
+    transition:border-color .15s;
+  }
+  .search-result-row:hover{ border-color:var(--copper); }
+  .search-result-row.out-of-stock{ opacity:0.5; cursor:not-allowed; }
+  .search-result-thumb{
+    width:96px; height:96px;
+    min-width:96px;
+    border-radius:10px;
+    background:var(--surface2);
+    border:1px solid var(--line);
+    overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .search-result-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .search-result-thumb .no-img{ font-family:var(--font-mono); font-size:0.72rem; color:var(--steel-dim); text-transform:uppercase; }
+  .search-result-info{ flex:1; min-width:0; }
+  .search-result-name{ font-size:0.9rem; font-weight:600; }
+  .search-result-meta{ font-family:var(--font-mono); font-size:0.7rem; color:var(--text-dim); margin-top:2px; }
+  .search-result-price{ font-family:var(--font-mono); font-weight:700; font-size:0.95rem; white-space:nowrap; }
+  .search-result-add{
+    font-family:var(--font-mono);
+    font-size:0.7rem;
+    color:var(--copper);
+    border:1px solid var(--copper-dark);
+    border-radius:5px;
+    padding:5px 9px;
+    white-space:nowrap;
+  }
+
+  .cart-item{
+    display:grid;
+    grid-template-columns:1.6fr 0.7fr 0.9fr auto;
+    gap:10px;
+    align-items:center;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:7px;
+    padding:10px 12px;
+    margin-bottom:8px;
+  }
+  .cart-item-name{ font-size:0.87rem; font-weight:600; }
+  .cart-item-meta{ font-family:var(--font-mono); font-size:0.68rem; color:var(--text-dim); margin-top:2px; }
+  .cart-item input{ padding:7px 8px; font-size:0.82rem; }
+  .cart-item-remove{
+    background:none; border:none; color:var(--danger);
+    font-size:1.1rem; cursor:pointer; padding:4px 6px;
+  }
+  .cart-summary-row{
+    display:flex; justify-content:space-between;
+    padding:8px 2px;
+    font-size:0.88rem;
+    border-bottom:1px solid var(--line);
+  }
+  .cart-summary-row:last-of-type{ border-bottom:none; }
+  label{
+    display:block;
+    font-family:var(--font-mono);
+    font-size:0.66rem;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--text-dim);
+    margin-bottom:6px;
+  }
+  select, input{
+    width:100%;
+    background:var(--surface2);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:9px 10px;
+    color:var(--text);
+    font-family:var(--font-body);
+    font-size:0.88rem;
+  }
+  select:focus, input:focus{ outline:none; border-color:var(--copper); }
+
+  table{ width:100%; border-collapse:collapse; }
+  thead th{
+    text-align:left;
+    font-family:var(--font-mono);
+    font-size:0.66rem;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--text-dim);
+    padding:0 12px 10px;
+    border-bottom:1px solid var(--line);
+  }
+  tbody td{
+    padding:12px;
+    font-size:0.86rem;
+    border-bottom:1px solid var(--line);
+  }
+  tbody tr:hover{ background:var(--surface); }
+  td.mono, th.mono{ font-family:var(--font-mono); }
+  td.num{ text-align:right; }
+  th.num{ text-align:right; }
+  .profit-pos{ color:var(--ok); }
+
+  /* Modal */
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(0,0,0,0.55);
+    display:none;
+    align-items:center; justify-content:center;
+    z-index:50;
+  }
+  .modal-overlay.active{ display:flex; }
+  .modal{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:24px;
+    width:380px;
+    max-width:90vw;
+    max-height:calc(100vh - 24px);   /* en pantallas bajas (o con el teclado abierto) el formulario se desplaza en vez de cortarse */
+    max-height:calc(100dvh - 24px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .modal h3{ font-family:var(--font-display); font-size:1.15rem; margin-bottom:18px; }
+  .field{ margin-bottom:14px; }
+  .modal-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+  .modal-actions .btn{ flex:1; }
+  .modal-actions .btn-full{ flex:1 1 100%; }
+  /* Los botones de guardar quedan siempre a la vista, aunque el formulario sea más alto que la pantalla */
+  #productModalOverlay .modal-actions{ position:sticky; bottom:-24px; background:var(--surface); margin:16px -24px -24px; padding:12px 24px 24px; border-top:1px solid var(--line); }
+  .field-row3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:14px; }
+  .field-row3 .field{ margin-bottom:0; }
+  /* Foto grande al tocar una miniatura */
+  .zoomable{ position:relative; cursor:zoom-in; }
+  .zoomable::after{ content:'⤢'; position:absolute; right:4px; bottom:4px; background:rgba(0,0,0,0.6); color:#fff; border-radius:4px; font-size:0.72rem; line-height:1; padding:3px 5px; pointer-events:none; }
+  #pImagenPreview img{ cursor:zoom-in; }
+  .lightbox{ position:fixed; inset:0; z-index:70; background:rgba(6,6,6,0.97); display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:58px 14px 18px; touch-action:none; }
+  .lightbox.active{ display:flex; }
+  .lb-img{ width:min(94vw, 560px); height:auto; max-height:58vh; max-height:58dvh; object-fit:contain; border-radius:10px; background:#fff; box-shadow:0 10px 40px rgba(0,0,0,0.55); cursor:zoom-out; }
+  .lb-info{ text-align:center; max-width:min(94vw, 520px); }
+  .lb-name{ font-size:1.1rem; font-weight:700; line-height:1.25; }
+  .lb-meta{ font-family:var(--font-mono); font-size:0.76rem; color:var(--text-dim); margin-top:4px; }
+  .lb-precio{ font-family:var(--font-mono); font-size:1.3rem; font-weight:700; color:var(--copper); margin-top:6px; }
+  .lb-close{ position:absolute; top:10px; right:10px; width:46px; height:46px; border-radius:50%; border:1px solid var(--line); background:rgba(40,40,40,0.92); color:var(--text); font-size:1.25rem; cursor:pointer; }
+  .lb-nav{ position:absolute; top:50%; transform:translateY(-70%); width:44px; height:68px; border-radius:10px; border:1px solid var(--line); background:rgba(40,40,40,0.82); color:var(--text); font-size:2rem; line-height:1; cursor:pointer; }
+  .lb-prev{ left:6px; } .lb-next{ right:6px; }
+  .lb-count{ position:absolute; top:22px; left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:0.78rem; color:var(--text-dim); pointer-events:none; }
+  /* Aviso y pantalla de productos repetidos */
+  .aviso-banner{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:var(--surface); border:1px solid var(--copper); border-left-width:4px; border-radius:8px; padding:10px 14px; margin-bottom:20px; font-size:0.85rem; }
+  .aviso-banner .btn{ padding:7px 12px; font-size:0.78rem; }
+  #repetidosOverlay .modal{ width:560px; }
+  .rep-ayuda{ color:var(--text-dim); font-size:0.84rem; line-height:1.5; margin-bottom:14px; }
+  .rep-group{ border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:14px; background:var(--surface2); }
+  .rep-titulo{ font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-dim); margin-bottom:6px; }
+  .rep-card{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
+  .rep-titulo + .rep-card{ border-top:none; }
+  .rep-thumb{ width:72px; height:72px; min-width:72px; border-radius:8px; overflow:hidden; background:var(--surface); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:0.62rem; color:var(--text-dim); text-align:center; }
+  .rep-thumb img{ width:100%; height:100%; object-fit:cover; }
+  .rep-info{ flex:1; min-width:0; }
+  .rep-nombre{ font-weight:600; font-size:0.92rem; overflow-wrap:anywhere; }
+  .rep-datos{ font-family:var(--font-mono); font-size:0.7rem; color:var(--text-dim); margin-top:3px; line-height:1.5; }
+  .rep-card .btn{ flex:1 1 100%; padding:9px 10px; font-size:0.8rem; }
+  /* Total de hoy (Ventas) */
+  .hoy-strip{ display:flex; justify-content:space-between; align-items:baseline; gap:6px 14px; flex-wrap:wrap; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin-bottom:16px; font-size:0.86rem; }
+  .hoy-strip b{ font-family:var(--font-mono); color:var(--copper); font-size:1rem; }
+  .hoy-strip small{ font-family:var(--font-mono); color:var(--text-dim); font-size:0.7rem; }
+  /* Ajuste rápido de stock (Catálogo) */
+  .stock-ctl{ display:inline-flex; align-items:center; gap:6px; }
+  .stock-btn{ width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--surface2); color:var(--text); font-size:1.15rem; line-height:1; padding:0; cursor:pointer; touch-action:manipulation; }
+  .stock-btn:active{ border-color:var(--copper); color:var(--copper); }
+  .stock-btn:disabled{ opacity:0.3; cursor:default; }
+  /* Foto chica en Reposición */
+  .restock-thumb{ width:52px; height:52px; min-width:52px; border-radius:6px; overflow:hidden; background:var(--surface2); border:1px solid var(--line); }
+  .restock-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .restock-thumb.zoomable::after{ font-size:0.6rem; padding:2px 4px; right:2px; bottom:2px; }
+  .restock-row{ gap:10px; }
+  .progreso-barra{ height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin:14px 0 12px; }
+  #progresoFill{ height:100%; width:0; background:var(--copper); transition:width .25s; }
+  .mostrar-mas{ grid-column:1 / -1; text-align:center; padding:8px 0 4px; }
+  .mostrar-mas .mm-cuenta{ font-family:var(--font-mono); font-size:0.72rem; color:var(--text-dim); margin-bottom:8px; }
+
+  .top-products{ display:flex; flex-direction:column; gap:8px; }
+  .top-row{
+    display:flex; align-items:center; gap:12px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:10px 14px;
+  }
+  .top-rank{ font-family:var(--font-mono); color:var(--copper); font-weight:700; width:20px; }
+  .top-name{ flex:1; font-size:0.88rem; }
+  .top-qty{ font-family:var(--font-mono); font-size:0.82rem; color:var(--text-dim); }
+
+  /* Panel de reposición */
+  .restock-panel{
+    background:var(--surface);
+    border:1px solid var(--danger);
+    border-radius:8px;
+    padding:14px 16px;
+    margin-bottom:24px;
+  }
+  .restock-panel.ok{ border-color:var(--line); }
+  .restock-title{
+    font-family:var(--font-mono);
+    font-size:0.7rem;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--text-dim);
+    margin-bottom:10px;
+  }
+  .restock-row{
+    display:flex; align-items:center; gap:12px;
+    padding:9px 4px;
+    border-bottom:1px solid var(--line);
+  }
+  .restock-row:last-child{ border-bottom:none; }
+  .restock-info{ flex:1; min-width:0; }
+  .restock-name{ font-size:0.88rem; font-weight:600; }
+  .restock-meta{ font-family:var(--font-mono); font-size:0.68rem; color:var(--text-dim); margin-top:2px; }
+  .repo-pill{
+    font-family:var(--font-mono);
+    font-size:0.68rem;
+    padding:3px 9px;
+    border-radius:999px;
+    border:1px solid var(--danger);
+    color:var(--danger);
+    white-space:nowrap;
+  }
+  .repo-pill.done{ border-color:var(--ok); color:var(--ok); }
+  .restock-row .btn{ padding:7px 12px; font-size:0.76rem; }
+
+  /* Método de pago */
+  .pay-toggle{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .pay-btn{
+    font-family:var(--font-body); font-weight:600; font-size:0.95rem;
+    padding:13px; border-radius:8px;
+    border:1px solid var(--line); background:var(--surface2); color:var(--text-dim);
+    cursor:pointer; transition:border-color .15s, background .15s, color .15s;
+  }
+  .pay-btn:hover{ border-color:var(--steel-dim); }
+  .pay-btn.sel-efectivo{ border-color:var(--ok); color:var(--ok); background:rgba(127,168,140,0.12); }
+  .pay-btn.sel-qr{ border-color:var(--copper); color:var(--copper); background:rgba(201,124,76,0.12); }
+  .pay-toggle.need .pay-btn{ border-color:var(--danger); }
+  .pago-chip{
+    font-family:var(--font-mono); font-size:0.66rem;
+    padding:2px 8px; border-radius:999px;
+    border:1px solid var(--line); color:var(--text-dim); white-space:nowrap;
+  }
+  .pago-chip.efectivo{ color:var(--ok); border-color:var(--ok); }
+  .pago-chip.qr{ color:var(--copper); border-color:var(--copper); }
+
+  /* Filtros en forma de botoncitos */
+  .chips{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .chip{
+    font-family:var(--font-mono); font-size:0.72rem;
+    padding:8px 14px; border-radius:999px;
+    border:1px solid var(--line); background:var(--surface); color:var(--text-dim);
+    cursor:pointer; transition:border-color .15s, color .15s;
+  }
+  .chip:hover{ border-color:var(--steel-dim); color:var(--text); }
+  .chip.active{ border-color:var(--copper); color:var(--copper); background:var(--surface2); }
+  .stat-sub{ font-family:var(--font-mono); font-size:0.68rem; color:var(--text-dim); margin-top:4px; }
+
+  /* Tiempo sin venderse (discreto) */
+  .sin-venta{
+    font-family:var(--font-mono); font-size:0.68rem; color:var(--text-dim);
+    display:flex; align-items:center; gap:6px;
+  }
+  .sin-venta.alerta{ color:var(--danger); }
+  .sin-venta.alerta::before{ content:''; width:6px; height:6px; border-radius:50%; background:var(--danger); flex-shrink:0; }
+
+  /* Aviso de respaldo */
+  .backup-banner{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    background:var(--surface); border:1px solid var(--danger); border-left-width:4px;
+    border-radius:8px; padding:10px 14px; margin-bottom:20px; font-size:0.85rem;
+  }
+  .backup-banner .btn{ padding:7px 12px; font-size:0.78rem; }
+
+  /* Tabla que se desliza por dentro en pantallas angostas (en vez de ensanchar toda la página) */
+  .table-wrap{ overflow-x:auto; }
+  .two-col{ display:grid; grid-template-columns:1.2fr 1fr; gap:24px; align-items:start; }
+  .more-row{ text-align:center; margin-top:14px; }
+
+  .toast{
+    position:fixed; bottom:20px; right:20px;
+    background:var(--surface2);
+    border:1px solid var(--copper);
+    border-radius:6px;
+    padding:12px 18px;
+    font-size:0.85rem;
+    opacity:0; transform:translateY(10px);
+    transition:opacity .2s, transform .2s;
+    pointer-events:none;
+    z-index:100;
+    font-family:var(--font-mono);
+  }
+  .toast.show{ opacity:1; transform:none; }
+
+  @media (max-width:800px){
+    select, input{ font-size:16px; } /* con menos de 16 px el iPhone hace zoom al tocar un campo */
+    .app{ flex-direction:column; }
+    .sidebar{ width:100%; height:auto; position:relative; flex-direction:row; overflow-x:auto; padding:14px 16px; }
+    .brand-sub, .sidebar-foot{ display:none; }
+    .main{ padding:20px; }
+    .sale-form{ grid-template-columns:1fr; }
+    .stats-row{ grid-template-columns:repeat(2, 1fr); }
+  }
+  @media (max-width:600px){
+    .two-col{ grid-template-columns:1fr; }
+  }
+  /* Celular angosto: la foto grande a la izquierda, nombre arriba y precio + botón abajo (si no, el nombre se parte palabra por palabra) */
+  @media (max-width:520px){
+    .search-result-row{
+      display:grid; grid-template-columns:96px 1fr auto;
+      grid-template-areas:"thumb info info" "thumb price add";
+      column-gap:12px; row-gap:6px; align-items:center;
+    }
+    .search-result-thumb{ grid-area:thumb; }
+    .search-result-info{ grid-area:info; }
+    .search-result-price{ grid-area:price; }
+    .search-result-add{ grid-area:add; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="brand"><span class="dot"></span>Taller</div>
+    <div class="brand-sub">Catálogo &amp; Ventas</div>
+    <div class="nav-item active" data-view="catalogo"><span class="num">01</span>Catálogo</div>
+    <div class="nav-item" data-view="ventas"><span class="num">02</span>Ventas</div>
+    <div class="nav-item" data-view="resumen"><span class="num">03</span>Resumen</div>
+    <div class="sidebar-foot">
+      <div id="syncIndicator" style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
+        <span id="syncDot" style="width:7px; height:7px; border-radius:50%; background:var(--ok); display:inline-block;"></span>
+        <span id="syncLabel">Sincronizado</span>
+      </div>
+      <div id="footStatus">Cargando datos…</div>
+      <div style="margin-top:6px;">Versión <span class="app-version"></span></div>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <div id="backupBanner"></div>
+
+    <!-- CATALOGO -->
+    <div class="view active" id="view-catalogo">
+      <div class="view-header">
+        <div>
+          <div class="view-title">Catálogo</div>
+          <div class="view-desc">Productos, precios y stock · <span id="catalogoCuenta">0 productos</span></div>
+        </div>
+        <button class="btn btn-primary" onclick="openProductModal()">+ Nuevo producto</button>
+      </div>
+      <div id="repetidosBanner"></div>
+      <div class="field">
+        <label>Buscar producto (nombre, categoría o código)</label>
+        <input type="text" id="catalogoSearch" placeholder="Ej: moto, gooseneck, HB-1003…" oninput="catalogoMostrar=40; renderProducts()" autocomplete="off">
+      </div>
+      <div class="chips" id="catalogoFiltros"></div>
+      <div class="field">
+        <label>Ordenar por</label>
+        <select id="catalogoOrden" onchange="catalogoOrden=this.value; catalogoMostrar=40; renderProducts()">
+          <option value="nuevos">Más nuevos primero</option>
+          <option value="antiguos">Más antiguos primero</option>
+          <option value="nombre">Nombre (A–Z)</option>
+          <option value="stock">Menos stock primero</option>
+          <option value="sinvender">Más tiempo sin venderse</option>
+        </select>
+      </div>
+      <div class="grid" id="productGrid"></div>
+    </div>
+
+    <!-- VENTAS -->
+    <div class="view" id="view-ventas">
+      <div class="view-header">
+        <div>
+          <div class="view-title">Ventas</div>
+          <div class="view-desc">Buscá el producto y armá la venta</div>
+        </div>
+      </div>
+
+      <div id="hoyResumen"></div>
+      <div id="restockPanel"></div>
+
+      <div class="field">
+        <label>Buscar producto (nombre, categoría o código)</label>
+        <input type="text" id="ventaSearch" placeholder="Ej: moto, gooseneck, HB-1003…" oninput="ventaMostrar=30; renderVentaSearch()" autocomplete="off">
+      </div>
+      <div id="searchResults" class="search-results"></div>
+
+      <div id="cartSection" style="margin-top:22px;">
+        <div class="view-desc" style="margin-bottom:10px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Venta actual</div>
+        <div id="cartEmpty" class="empty-state">Buscá arriba y tocá un producto para agregarlo acá.</div>
+        <div id="cartItems"></div>
+
+        <div id="cartSummary" style="display:none;">
+          <div class="cart-summary-row">
+            <span>Total venta</span><span class="mono" id="cartTotalVenta">Bs 0.00</span>
+          </div>
+          <div class="cart-summary-row">
+            <span>Costo total</span><span class="mono" id="cartTotalCosto">Bs 0.00</span>
+          </div>
+          <div class="cart-summary-row" style="color:var(--ok);">
+            <span>Ganancia total</span><span class="mono" id="cartTotalGanancia">Bs 0.00</span>
+          </div>
+
+          <div class="field" style="margin-top:16px;">
+            <label>Pagó con</label>
+            <div class="pay-toggle" id="payToggle">
+              <button type="button" class="pay-btn" id="payEfectivo" onclick="setPago('efectivo')">Efectivo</button>
+              <button type="button" class="pay-btn" id="payQr" onclick="setPago('qr')">QR</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Vendido por</label>
+            <input type="text" id="ventaVendedor" list="vendedoresLista" autocomplete="off" placeholder="Tu nombre o alias">
+            <datalist id="vendedoresLista"></datalist>
+          </div>
+
+          <button class="btn btn-primary" style="width:100%; padding:13px; margin-top:6px;" onclick="registerSale()">Registrar venta</button>
+        </div>
+      </div>
+
+      <div class="view-desc" style="margin:32px 0 10px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Historial</div>
+      <div class="chips" id="pagoFiltro">
+        <button class="chip active" data-f="todos" onclick="setFiltroPago('todos')">Todos</button>
+        <button class="chip" data-f="efectivo" onclick="setFiltroPago('efectivo')">Efectivo</button>
+        <button class="chip" data-f="qr" onclick="setFiltroPago('qr')">QR</button>
+      </div>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha y hora</th><th>Producto</th><th>Vendedor y pago</th>
+            <th class="num mono">Cant.</th>
+            <th class="num mono">Total (Bs)</th>
+            <th class="num mono">Ganancia (Bs)</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="salesBody"></tbody>
+      </table>
+      </div>
+      <div id="salesMore" class="more-row" style="display:none;"></div>
+      <div id="salesEmpty" class="empty-state" style="display:none; margin-top:12px;">
+        Todavía no hay ventas registradas.
+      </div>
+    </div>
+
+    <!-- RESUMEN -->
+    <div class="view" id="view-resumen">
+      <div class="view-header">
+        <div>
+          <div class="view-title">Resumen</div>
+          <div class="view-desc">Rendimiento del negocio</div>
+        </div>
+      </div>
+      <div class="chips" id="periodoChips">
+        <button class="chip active" data-p="hoy" onclick="setPeriodo('hoy')">Hoy</button>
+        <button class="chip" data-p="ayer" onclick="setPeriodo('ayer')">Ayer</button>
+        <button class="chip" data-p="semana" onclick="setPeriodo('semana')">Esta semana</button>
+        <button class="chip" data-p="mes" onclick="setPeriodo('mes')">Este mes</button>
+        <button class="chip" data-p="todo" onclick="setPeriodo('todo')">Todo</button>
+      </div>
+      <div class="stats-row" id="summaryStats"></div>
+      <div class="stats-row" id="pagoStats" style="margin-top:-14px;"></div>
+      <div class="two-col">
+        <div>
+          <div class="view-desc" style="margin-bottom:10px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Más vendidos</div>
+          <div class="top-products" id="topProducts"></div>
+        </div>
+        <div>
+          <div class="view-desc" style="margin-bottom:10px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Stock bajo</div>
+          <div class="top-products" id="lowStock"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;">
+        <div class="view-desc" style="margin-bottom:10px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Por vendedor</div>
+        <div class="top-products" id="porVendedor"></div>
+      </div>
+
+      <div style="margin-top:24px;">
+        <div class="view-desc" id="sinVentaTitulo" style="margin-bottom:10px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Sin venderse</div>
+        <div class="top-products" id="sinVenta"></div>
+      </div>
+
+      <div style="margin-top:28px; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:14px 16px;">
+        <div class="view-desc" style="margin-bottom:10px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Ajustes</div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:0.85rem; color:var(--text-dim);">
+          <span>Avisar cuando un producto lleve</span>
+          <input type="number" id="diasAlerta" min="1" max="365" step="1" style="width:84px;" onchange="onDiasAlertaChange(this.value)">
+          <span>días o más sin venderse</span>
+        </div>
+      </div>
+
+      <div style="margin-top:28px; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:14px 16px;">
+        <div class="view-desc" style="margin-bottom:6px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Exportar a Excel</div>
+        <div style="font-size:0.82rem; color:var(--text-dim); margin-bottom:12px;">
+          Descarga las ventas del periodo que elegiste arriba (Hoy, Esta semana, etc.) en un archivo que abre Excel o Google Sheets, con los totales de efectivo y QR al final.
+        </div>
+        <button class="btn" id="btnExportar" onclick="exportVentasCsv()">Descargar ventas</button>
+      </div>
+
+      <div style="margin-top:28px; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:14px 16px;">
+        <div class="view-desc" style="margin-bottom:6px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Productos repetidos</div>
+        <div style="font-size:0.82rem; color:var(--text-dim); margin-bottom:12px;">
+          Busca productos que aparecen dos veces (mismo nombre o mismo código) y te deja elegir con cuál quedarte.
+        </div>
+        <button class="btn" onclick="abrirRepetidos()">Buscar repetidos</button>
+      </div>
+
+      <div style="margin-top:28px; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:14px 16px;">
+        <div class="view-desc" style="margin-bottom:6px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Respaldo de datos</div>
+        <div style="font-size:0.82rem; color:var(--text-dim); margin-bottom:12px;">
+          Guardá un archivo con todos tus productos, fotos y ventas. Sirve para recuperar todo si algún día se abre una versión nueva vacía.
+        </div>
+        <div id="backupInfo" style="font-family:var(--font-mono); font-size:0.72rem; margin-bottom:6px;"></div>
+        <div id="usoInfo" style="font-family:var(--font-mono); font-size:0.72rem; margin-bottom:6px; color:var(--text-dim);"></div>
+        <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--steel-dim); margin-bottom:12px;">Versión <span class="app-version"></span></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="exportBackup()">Guardar respaldo</button>
+          <button class="btn" onclick="document.getElementById('restoreFile').click()">Restaurar respaldo</button>
+        </div>
+        <input type="file" id="restoreFile" style="display:none" onchange="onRestoreFileChosen(event)">
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal producto -->
+<div class="modal-overlay" id="productModalOverlay">
+  <div class="modal">
+    <h3 id="productModalTitle">Nuevo producto</h3>
+    <input type="hidden" id="productId">
+    <input type="hidden" id="pImagenData">
+    <div class="field">
+      <label>Imagen</label>
+      <div class="image-picker">
+        <div class="image-preview" id="pImagenPreview"><span class="no-img">Sin imagen</span></div>
+        <div class="image-picker-actions">
+          <input type="file" id="pImagenCamara" accept="image/*" capture="environment" style="display:none" onchange="onImageSelected(event)">
+          <input type="file" id="pImagenInput" accept="image/*" style="display:none" onchange="onImageSelected(event)">
+          <button type="button" class="btn" onclick="document.getElementById('pImagenCamara').click()">Sacar foto</button>
+          <button type="button" class="btn" onclick="document.getElementById('pImagenInput').click()">Galería</button>
+          <button type="button" class="btn btn-ghost btn-danger" onclick="clearImage()">Quitar</button>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Nombre</label>
+      <input type="text" id="pNombre" placeholder="Soporte gooseneck" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Código (opcional)</label>
+      <input type="text" id="pCodigo" placeholder="HB-1003" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Categoría</label>
+      <input type="text" id="pCategoria" list="categoriasLista" placeholder="Gooseneck / Trípode / Base" autocomplete="off">
+      <datalist id="categoriasLista"></datalist>
+    </div>
+    <div class="field-row3">
+      <div class="field">
+        <label>Precio (Bs)</label>
+        <input type="number" id="pPrecio" step="0.5" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label>Costo (Bs)</label>
+        <input type="number" id="pCosto" step="0.5" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label>Stock</label>
+        <input type="number" id="pStock" step="1" inputmode="numeric">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeProductModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveProduct()">Guardar</button>
+      <button class="btn btn-full" id="btnGuardarOtro" onclick="saveProduct(false, true)">Guardar y agregar otro</button>
+    </div>
+  </div>
+</div>
+
+<!-- Productos repetidos: elegir con cuál quedarse (va antes del cuadro de confirmación para que este quede por encima) -->
+<div class="modal-overlay" id="repetidosOverlay">
+  <div class="modal">
+    <h3>Productos repetidos</h3>
+    <p class="rep-ayuda">Estos productos parecen ser el mismo. En cada grupo tocá <b>"Quedarme con este"</b> en el que quieras conservar: los demás se eliminan. El stock no se suma, queda el del que elegís. Las ventas ya hechas no se pierden.</p>
+    <div id="repetidosLista"></div>
+    <div class="modal-actions"><button class="btn" onclick="cerrarRepetidos()">Cerrar</button></div>
+  </div>
+</div>
+
+<!-- Modal confirmación (reemplaza confirm() nativo, que no funciona en el link publicado) -->
+<div class="modal-overlay" id="confirmModalOverlay">
+  <div class="modal">
+    <h3 id="confirmModalTitle">¿Confirmar?</h3>
+    <p id="confirmModalMsg" style="color:var(--text-dim); font-size:0.88rem; line-height:1.5; white-space:pre-line;"></p>
+    <div class="modal-actions">
+      <button class="btn" id="confirmModalCancel" onclick="closeConfirmModal()">Cancelar</button>
+      <button class="btn btn-primary" id="confirmModalOk" style="background:var(--danger); border-color:var(--danger);">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Foto grande: se abre al tocar la miniatura de un producto -->
+<div class="lightbox" id="lightbox" onclick="cerrarImagen()">
+  <div class="lb-count" id="lbCount"></div>
+  <button class="lb-close" onclick="event.stopPropagation(); cerrarImagen()" aria-label="Cerrar">✕</button>
+  <button class="lb-nav lb-prev" id="lbPrev" onclick="event.stopPropagation(); navegarImagen(-1)" aria-label="Anterior">‹</button>
+  <img class="lb-img" id="lbImg" alt="">
+  <div class="lb-info" onclick="event.stopPropagation()">
+    <div class="lb-name" id="lbName"></div>
+    <div class="lb-meta" id="lbMeta"></div>
+    <div class="lb-precio" id="lbPrecio"></div>
+    <button class="btn btn-primary" id="lbAgregar" style="margin-top:12px;" onclick="agregarDesdeImagen()">+ Agregar a la venta</button>
+  </div>
+  <button class="lb-nav lb-next" id="lbNext" onclick="event.stopPropagation(); navegarImagen(1)" aria-label="Siguiente">›</button>
+</div>
+
+<!-- Avance de respaldo / restauración (bloquea la pantalla para que nadie toque nada mientras tanto) -->
+<div class="modal-overlay" id="progresoOverlay" style="z-index:60;">
+  <div class="modal">
+    <h3 id="progresoTitulo">Trabajando…</h3>
+    <p id="progresoMsg" style="color:var(--text-dim); font-size:0.88rem; line-height:1.5;"></p>
+    <div class="progreso-barra"><div id="progresoFill"></div></div>
+    <p style="color:var(--text-dim); font-size:0.78rem;">No cierres la app hasta que termine.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ====== FIREBASE: capa de almacenamiento (reemplaza a window.storage del artefacto) ====== -->
+<div id="fbLogin" style="position:fixed;inset:0;z-index:99999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="width:100%;max-width:340px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;">
+    <h2 style="font-family:var(--font-display);font-size:1.15rem;margin-bottom:4px;">Catálogo y ventas</h2>
+    <p id="fbLoginMsg" style="color:var(--text-dim);font-size:0.82rem;margin-bottom:14px;">Entrá con la cuenta de la familia.</p>
+    <input id="fbEmail" type="email" autocomplete="username" placeholder="Correo" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font-size:0.95rem;">
+    <input id="fbPass" type="password" autocomplete="current-password" placeholder="Contraseña" style="width:100%;padding:10px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font-size:0.95rem;">
+    <button id="fbEntrar" class="btn btn-primary" style="width:100%;padding:10px;">Entrar</button>
+  </div>
+</div>
+<script>
+// Este bloque deja listo window.storage ANTES de que arranque la app; las llamadas esperan a que termine el login.
+window.__fb = { auth: null, ready: false, vals: {}, nChunks: {}, entregar: null, fallar: null };
+window.__fb.authPromise = new Promise((res, rej)=>{ window.__fb.authOk = res; });
+window.__fb.readyPromise = new Promise((res)=>{ window.__fb.readyOk = res; });
+window.__fb.api = null; // lo completa el módulo de abajo
+async function __fbEsperar(){
+  await window.__fb.authPromise; // sin límite: mientras la persona escribe su clave
+  if(window.__fb.ready) return;
+  await Promise.race([ window.__fb.readyPromise, new Promise(r=>setTimeout(r, 12000)) ]);
+  if(!window.__fb.ready) throw new Error('sin conexión con Firebase');
+}
+window.storage = {
+  async get(key){
+    await __fbEsperar();
+    const v = window.__fb.vals[key];
+    if(v === undefined) throw new Error('Key not found: ' + key);
+    return { key, value: v, shared: true };
+  },
+  async set(key, value){
+    await __fbEsperar();
+    await window.__fb.api.escribir(key, String(value));
+    return { key, value, shared: true };
+  },
+  async delete(key){
+    await __fbEsperar();
+    await window.__fb.api.borrar(key);
+    return { key, deleted: true, shared: true };
+  },
+  async list(prefix){
+    await __fbEsperar();
+    return { keys: Object.keys(window.__fb.vals).filter(k=>!prefix || k.startsWith(prefix)), prefix, shared: true };
+  }
+};
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// >>>>>>>>>> PEGÁ ACÁ TU CONFIGURACIÓN DE FIREBASE (consola > Configuración del proyecto > Tus apps) <<<<<<<<<<
+const firebaseConfig = {
+  apiKey: "AIzaSyC_DBQJRybF6MTQrWl_y5Mf9IkrEwxtMzI",
+  authDomain: "mi-puesto-27779.firebaseapp.com",
+  projectId: "mi-puesto-27779",
+  storageBucket: "mi-puesto-27779.firebasestorage.app",
+  messagingSenderId: "245433595012",
+  appId: "1:245433595012:web:794a8236f23197491abed1"
+};
+// >>>>>>>>>> FIN <<<<<<<<<<
+
+const fb = window.__fb;
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+const col = collection(db, 'kv');
+const CHUNK = 600000; // Firestore admite ~1 MB por documento: los textos grandes se parten en trozos
+const grupos = {};    // key -> { chunks: {i: {w,n,v}} }
+let escuchando = false;
+
+function ensamblar(key){
+  const g = grupos[key];
+  if(!g){ delete fb.vals[key]; delete fb.nChunks[key]; return; }
+  const porW = {};
+  Object.values(g).forEach(c=>{ (porW[c.w] = porW[c.w] || []).push(c); });
+  fb.nChunks[key] = Object.keys(g).length;
+  const ws = Object.keys(porW).sort().reverse();
+  for(const w of ws){
+    const lista = porW[w];
+    if(lista.length === lista[0].n){
+      lista.sort((a,b)=>a.i-b.i);
+      fb.vals[key] = lista.map(c=>c.v).join('');
+      return;
+    }
+  }
+  // ninguna versión completa todavía (llegando): se conserva lo último ensamblado
+}
+
+function escuchar(){
+  if(escuchando) return; escuchando = true;
+  onSnapshot(col, { includeMetadataChanges: true }, snap=>{
+    const sucias = new Set();
+    snap.docChanges({ includeMetadataChanges: false }).forEach(ch=>{
+      const d = ch.doc.data(); if(!d || typeof d.k !== 'string') return;
+      if(ch.type === 'removed'){
+        if(grupos[d.k]){ delete grupos[d.k][d.i]; if(!Object.keys(grupos[d.k]).length) delete grupos[d.k]; }
+      }else{
+        (grupos[d.k] = grupos[d.k] || {})[d.i] = { i:d.i, n:d.n, w:d.w, v:d.v };
+      }
+      sucias.add(d.k);
+    });
+    sucias.forEach(ensamblar);
+    // Listo cuando llegó lo del servidor (o hay copia local con datos). Una copia local VACÍA no cuenta: podría hacerle creer a la app que no hay nada.
+    if(!snap.metadata.fromCache || snap.size > 0){
+      if(!fb.ready){ fb.ready = true; fb.readyOk(); }
+    }
+  }, err=>{ console.error('Firestore:', err); });
+}
+
+function cortar(texto){
+  const partes = []; let i = 0;
+  while(i < texto.length){
+    let fin = Math.min(i + CHUNK, texto.length);
+    if(fin < texto.length){ const c = texto.charCodeAt(fin - 1); if(c >= 0xD800 && c <= 0xDBFF) fin--; } // no partir un emoji a la mitad
+    partes.push(texto.slice(i, fin)); i = fin;
+  }
+  if(!partes.length) partes.push('');
+  return partes;
+}
+const conLimite = (p, ms)=> Promise.race([ p, new Promise((_,rej)=>setTimeout(()=>rej(new Error('tiempo agotado guardando')), ms)) ]);
+const idDoc = (key, i)=> 'k_' + key + '~' + i;
+
+fb.api = {
+  async escribir(key, texto){
+    const partes = cortar(texto);
+    const viejos = fb.nChunks[key] || 0;
+    const w = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const b = writeBatch(db);
+    partes.forEach((v, i)=> b.set(doc(db, 'kv', idDoc(key, i)), { k:key, i, n:partes.length, w, v }));
+    for(let i = partes.length; i < viejos; i++) b.delete(doc(db, 'kv', idDoc(key, i)));
+    await conLimite(b.commit(), 25000);
+  },
+  async borrar(key){
+    const n = fb.nChunks[key] || 0;
+    const b = writeBatch(db);
+    for(let i = 0; i < n; i++) b.delete(doc(db, 'kv', idDoc(key, i)));
+    await conLimite(b.commit(), 25000);
+  }
+};
+
+// ----- Login -----
+const $ = id => document.getElementById(id);
+async function entrar(){
+  $('fbLoginMsg').textContent = 'Entrando…';
+  try{ await signInWithEmailAndPassword(auth, $('fbEmail').value.trim(), $('fbPass').value); }
+  catch(e){ $('fbLoginMsg').textContent = 'Correo o contraseña incorrectos (o sin conexión).'; }
+}
+$('fbEntrar').addEventListener('click', entrar);
+$('fbPass').addEventListener('keydown', e=>{ if(e.key === 'Enter') entrar(); });
+onAuthStateChanged(auth, user=>{
+  if(user){ $('fbLogin').style.display = 'none'; escuchar(); fb.authOk(); }
+  else { $('fbLogin').style.display = 'flex'; }
+});
+</script>
+<!-- ====== FIN FIREBASE ====== -->
+
+<script>
+let products = [];
+let sales = [];
+let productModalOpen = false;
+let productsRev = 0;
+let salesRev = 0;
+
+// ---------- Storage (COMPARTIDO: mismo dato para todos los que abren este artifact) ----------
+function parseVersioned(raw){
+  if(!raw) return {rev:0, items:[]};
+  try{
+    const parsed = JSON.parse(raw);
+    if(Array.isArray(parsed)) return {rev:0, items:parsed}; // formato viejo, sin versión
+    if(parsed && Array.isArray(parsed.items)) return {rev:Number(parsed.rev)||0, items:parsed.items};
+    return {rev:0, items:[]};
+  }catch(e){ return {rev:0, items:[]}; }
+}
+
+// ---------- Bloques de imágenes (cada producto guarda su foto en un bloque aparte, no en 'productos') ----------
+const IMG_SHARD_BUDGET = 4 * 1024 * 1024; // dejamos margen bajo el límite real de 5MB por bloque
+// Al cargar fotos de a una, cada guardado reescribe su bloque entero: con bloques más chicos cada foto nueva sube mucho menos
+const IMG_INC_BUDGET = Math.min(IMG_SHARD_BUDGET, 1.5 * 1024 * 1024);
+let imageShards = {};   // caché en memoria: {0:{id:dataUrl,...}, 1:{...}, ...}
+let imgShardCount = 0;  // cuántos bloques existen hasta ahora
+let knownImages = {};   // caché en memoria por producto, para no re-descargar bloques ya vistos
+let shardRetryAt = {};  // cuándo se refrescó por última vez cada bloque que tenía fotos faltantes
+let restoring = false;  // true mientras se restaura un respaldo (pausa la sincronización de fondo)
+let cartPago = null;          // cómo pagó el cliente de la venta actual: 'efectivo' | 'qr' | null (sin elegir)
+let filtroPago = 'todos';     // filtro del historial de ventas
+let periodoResumen = 'hoy';   // periodo que muestra el Resumen
+let ventasVisibles = 50;      // cuántas ventas dibuja el historial (con muchas ventas la pantalla se pondría lenta)
+let modalStockInicial = null; // stock con el que se abrió el formulario de edición de un producto
+let exportando = false;       // true mientras se arma un respaldo (pausa la sincronización de fondo)
+let rawProductos = null;      // último texto guardado/leído de 'productos' (si no cambió, no se vuelve a procesar)
+let rawVentas = null;
+let falloLectura = {};        // cuándo falló por última vez la lectura de cada bloque de fotos
+let catalogoMostrar = 40;     // cuántos productos dibuja el catálogo (con cientos de productos con foto se pondría lento)
+let catalogoOrden = 'nuevos';  // por defecto lo último que cargaste aparece primero
+let ventaMostrar = 30;        // cuántos resultados dibuja el buscador de ventas
+let lbLista = [];            // productos con foto que se ven ahora en la lista, para pasar de uno a otro en la foto grande
+let lbIdx = 0;
+let lbContexto = '';         // 'ventas' (muestra el botón de agregar) o 'catalogo'
+let ventaVisibles = [];      // ids dibujados en el buscador de ventas / en el catálogo
+let catalogoVisibles = [];
+let restockVisibles = [];        // ids de los productos que se ven en el panel de Reposición
+let catalogoFiltro = 'todos';    // filtro rápido del Catálogo
+let stockDelta = {};             // cambios de stock tocados con − / + que todavía no se guardaron (id → cambio)
+let stockVuelo = {};             // cambios que se están guardando justo ahora
+let stockTimer = null, guardandoStock = false;
+let productosPendientes = false; // el stock de la última venta no se pudo guardar todavía: se reintenta solo
+let registrandoVenta = false;   // evita registrar la misma venta dos veces con un doble toque
+let guardandoProducto = false; // evita que un doble toque en "Guardar" cree el producto dos veces
+let procesandoImagen = null;   // promesa mientras se prepara la foto elegida
+let imgToken = 0;              // cambia al abrir/cerrar el formulario: una foto que llega tarde no se aplica a otro producto
+const VERSION = '1.8-firebase';
+
+const esperar = ms => new Promise(r=>setTimeout(r, ms));
+// Deja que la pantalla se repinte (barra de avance) sin colgarse si la pestaña está en segundo plano
+function pausaPantalla(){
+  return new Promise(r=>{
+    let listo = false;
+    const f = ()=>{ if(!listo){ listo = true; r(); } };
+    if(typeof requestAnimationFrame === 'function') requestAnimationFrame(f);
+    setTimeout(f, 60);
+  });
+}
+// Un error al leer puede significar "esa clave todavía no existe" (normal en una versión nueva y vacía) o un fallo real de conexión
+function esFaltante(e){ return /not.?found|no.?exist|does not exist|missing|404|no encontr/i.test(String((e && e.message) || e || '')); }
+// ¿Responde el almacenamiento? Se prueba escribiendo y leyendo una clave de prueba (máximo una vez cada 30 segundos).
+let almacenOkAt = 0;
+async function almacenAlcanzable(){
+  if(Date.now() - almacenOkAt < 30000) return true;
+  try{
+    await window.storage.set('__ping', String(Date.now()), true);
+    const r = await window.storage.get('__ping', true);
+    if(r && typeof r.value === 'string'){ almacenOkAt = Date.now(); return true; }
+  }catch(e){}
+  return false;
+}
+// Lee una clave con reintentos. Devuelve {ok:true, value:texto|null} (null = no existe) o {ok:false} si de verdad no se pudo leer.
+// Si el error no dice claramente "no existe", pero falla dos veces seguidas mientras el almacenamiento sí responde, se toma como "no existe".
+// estricta=true (bloques de fotos): nunca se toma como "no existe" por descarte.
+async function leerClave(key, estricta){
+  let ultimo = null, ambiguos = 0;
+  for(let i=0; i<3; i++){
+    try{
+      const r = await window.storage.get(key, true);
+      return { ok:true, value: (r && typeof r.value === 'string') ? r.value : null };
+    }catch(e){
+      if(esFaltante(e)) return { ok:true, value:null };
+      ultimo = e; ambiguos++;
+      if(!estricta && ambiguos >= 2 && await almacenAlcanzable()) return { ok:true, value:null };
+      if(i < 2) await esperar(i === 0 ? 150 : 600);
+    }
+  }
+  return { ok:false, error:ultimo };
+}
+// Guarda una clave; si falla reintenta antes de rendirse
+async function guardarClave(key, texto){
+  let ultimo = null;
+  for(let i=0; i<3; i++){
+    try{ await window.storage.set(key, texto, true); return; }
+    catch(e){ ultimo = e; if(i < 2) await esperar(400 * (i+1)); }
+  }
+  throw ultimo || new Error('no se pudo guardar');
+}
+
+async function loadShardMeta(){
+  const r = await leerClave('imagenes_meta');
+  if(r.ok && r.value){
+    try{ imgShardCount = parseInt(JSON.parse(r.value).count) || 0; }catch(e){ /* meta ilegible: nos quedamos con lo que había */ }
+  }
+}
+async function saveShardMeta(){
+  await guardarClave('imagenes_meta', JSON.stringify({count: imgShardCount}));
+}
+// Devuelve las fotos del bloque, o null si NO se pudieron leer. Un bloque que no se pudo leer nunca se toma como vacío
+// (si se tomara como vacío, el próximo guardado podría borrar las fotos de todo ese bloque).
+async function loadImageShard(idx, forzar){
+  if(!forzar && imageShards[idx]) return imageShards[idx];
+  if(!forzar && falloLectura[idx] && Date.now() - falloLectura[idx] < 15000) return null; // no insistir en cada revisión
+  const r = await leerClave('imagenes_'+idx, true); // estricta: un bloque que no se puede leer nunca se da por vacío
+  if(!r.ok){ falloLectura[idx] = Date.now(); return null; }
+  let items = {};
+  if(r.value){
+    try{
+      const parsed = JSON.parse(r.value);
+      if(parsed && parsed.items && typeof parsed.items === 'object') items = parsed.items;
+    }catch(e){ falloLectura[idx] = Date.now(); return null; }
+  }
+  delete falloLectura[idx];
+  imageShards[idx] = items;
+  return items;
+}
+async function writeImageToShard(idx, productId, dataUrl){
+  const shard = await loadImageShard(idx);
+  if(shard === null) throw new Error('bloque de fotos ilegible');
+  const previo = shard[productId];
+  shard[productId] = dataUrl;
+  try{
+    await guardarClave('imagenes_'+idx, JSON.stringify({items: shard}));
+  }catch(e){
+    if(previo === undefined) delete shard[productId]; else shard[productId] = previo;
+    throw e;
+  }
+}
+async function saveProductImage(productId, dataUrl, existingShard){
+  if(existingShard !== undefined && existingShard !== null){
+    const actual = await loadImageShard(existingShard);
+    if(actual !== null){
+      await writeImageToShard(existingShard, productId, dataUrl);
+      return existingShard;
+    }
+    // Ese bloque no se puede leer ahora: no lo tocamos (podríamos pisar las fotos de otros productos) y usamos otro
+  }
+  for(let vuelta=0; vuelta<2; vuelta++){
+    for(let idx=0; idx<imgShardCount; idx++){
+      const shard = await loadImageShard(idx);
+      if(shard === null) continue;
+      const projected = JSON.stringify(shard).length + dataUrl.length;
+      if(projected < IMG_INC_BUDGET){
+        await writeImageToShard(idx, productId, dataUrl);
+        return idx;
+      }
+    }
+    const antes = imgShardCount;
+    await loadShardMeta(); // otro celular pudo haber creado bloques mientras tanto
+    if(imgShardCount === antes) break;
+  }
+  const newIdx = imgShardCount;
+  imageShards[newIdx] = {};
+  imgShardCount = newIdx + 1;
+  await saveShardMeta();
+  try{
+    await writeImageToShard(newIdx, productId, dataUrl);
+  }catch(e){ delete imageShards[newIdx]; throw e; }
+  return newIdx;
+}
+async function removeProductImage(productId, shardIdx){
+  if(shardIdx === undefined || shardIdx === null) return;
+  const shard = await loadImageShard(shardIdx);
+  if(shard === null) return; // no se pudo leer: mejor dejar la foto huérfana que arriesgar pisar el bloque
+  if(shard[productId] !== undefined){
+    const previo = shard[productId];
+    delete shard[productId];
+    try{ await guardarClave('imagenes_'+shardIdx, JSON.stringify({items: shard})); }
+    catch(e){ shard[productId] = previo; throw e; }
+  }
+}
+
+// Reparte fotos en bloques SIN tocar el almacenamiento (solo en memoria, con la cuenta de bytes de cada bloque).
+// lista: [{id, dataUrl}] · existentes (opcional): [{items, bytes}] bloques que ya tienen fotos
+const MAX_FOTO = IMG_SHARD_BUDGET - 4096; // una foto más grande que esto no entra ni sola en un bloque
+function planificarBloques(lista, existentes){
+  const bloques = (existentes || []).map(b=>({ items:b.items, bytes:b.bytes, sucio:false }));
+  const asigna = {};
+  const rechazadas = [];
+  for(const f of lista){
+    const costo = f.dataUrl.length + f.id.length + 8;
+    if(costo > MAX_FOTO){ rechazadas.push(f.id); continue; }
+    let b = bloques.find(x=>x.bytes + costo < IMG_SHARD_BUDGET);
+    if(!b){ b = { items:{}, bytes:20, sucio:true }; bloques.push(b); }
+    b.items[f.id] = f.dataUrl;
+    b.bytes += costo;
+    b.sucio = true;
+    asigna[f.id] = bloques.indexOf(b);
+  }
+  return { bloques, asigna, rechazadas };
+}
+
+// Migra fotos del formato viejo (guardadas junto al producto) y trae del bloque las que falten en memoria
+async function syncProductImages(isBackgroundSync){
+  let updated = false;
+  if(!isBackgroundSync){ await loadShardMeta(); }
+
+  products.forEach(p=>{
+    if(!p.imagen && knownImages[p.id]){ p.imagen = knownImages[p.id]; updated = true; }
+  });
+
+  // Fotos del formato viejo: se reparten en bloques y cada bloque se escribe UNA sola vez
+  let migrated = false;
+  const pendientes = products.filter(p=>p.imagen && (p.imgShard === undefined || p.imgShard === null));
+  if(pendientes.length){
+    try{
+      const existentes = [];
+      for(let idx=0; idx<imgShardCount; idx++){
+        const sh = await loadImageShard(idx);
+        // un bloque ilegible se marca como lleno: no se escribe nada en él
+        existentes.push(sh === null ? { items:{}, bytes:IMG_SHARD_BUDGET } : { items:{...sh}, bytes:JSON.stringify(sh).length });
+      }
+      const plan = planificarBloques(pendientes.map(p=>({ id:p.id, dataUrl:p.imagen })), existentes);
+      for(let i=0; i<plan.bloques.length; i++){
+        if(!plan.bloques[i].sucio) continue;
+        await guardarClave('imagenes_'+i, JSON.stringify({items: plan.bloques[i].items}));
+        imageShards[i] = plan.bloques[i].items;
+      }
+      if(plan.bloques.length > imgShardCount){ imgShardCount = plan.bloques.length; await saveShardMeta(); }
+      pendientes.forEach(p=>{
+        if(plan.asigna[p.id] !== undefined){
+          p.imgShard = plan.asigna[p.id];
+          knownImages[p.id] = p.imagen;
+          updated = true; migrated = true;
+        }
+      });
+    }catch(e){ /* no se pudo mover las fotos ahora: queda junto al producto y se reintenta en la próxima revisión */ }
+  }
+
+  const shardsNeeded = new Set();
+  products.forEach(p=>{
+    if(p.imgShard !== undefined && p.imgShard !== null && !p.imagen) shardsNeeded.add(p.imgShard);
+  });
+  // Al abrir la app se leen varios bloques a la vez (de a 4) en vez de uno tras otro
+  const porLeer = [...shardsNeeded].filter(i=>!imageShards[i]);
+  if(porLeer.length > 1){
+    const cola = [...porLeer];
+    const trabajador = async()=>{ while(cola.length){ await loadImageShard(cola.shift()); } };
+    await Promise.all([trabajador(), trabajador(), trabajador(), trabajador()]);
+  }
+  for(const idx of shardsNeeded){
+    let shard = await loadImageShard(idx);
+    if(shard === null) continue; // no se pudo leer ahora: se reintenta en una próxima revisión
+    // Si falta alguna foto en la copia en memoria, otro celular pudo haberla agregado: refrescamos
+    // el bloque desde el almacenamiento (máximo una vez cada 20 segundos por bloque).
+    const faltan = products.some(p=>p.imgShard === idx && !p.imagen && !shard[p.id]);
+    if(faltan && (!shardRetryAt[idx] || Date.now() - shardRetryAt[idx] > 20000)){
+      shardRetryAt[idx] = Date.now();
+      const fresco = await loadImageShard(idx, true);
+      if(fresco !== null) shard = fresco;
+    }
+    products.forEach(p=>{
+      if(p.imgShard === idx && !p.imagen && shard[p.id]){
+        p.imagen = shard[p.id];
+        knownImages[p.id] = p.imagen;
+        updated = true;
+      }
+    });
+  }
+
+  if(migrated) await saveProducts(); // aseguramos que la referencia al bloque quede guardada ya mismo
+  return updated;
+}
+
+// ---------- Ajustes compartidos (días de alerta y fecha del último respaldo) ----------
+const RESPALDO_AVISO_DIAS = 7;
+let config = { diasAlerta: 15, ultimoRespaldo: null, repetidosIgnorados: [] };
+
+async function refreshConfig(){
+  try{
+    const r = await window.storage.get('config', true);
+    const c = JSON.parse(r.value);
+    const dias = parseInt(c.diasAlerta);
+    const nuevo = {
+      diasAlerta: (dias >= 1 && dias <= 365) ? dias : 15,
+      ultimoRespaldo: (typeof c.ultimoRespaldo === 'string' && !isNaN(new Date(c.ultimoRespaldo))) ? c.ultimoRespaldo : null,
+      repetidosIgnorados: Array.isArray(c.repetidosIgnorados) ? c.repetidosIgnorados.filter(x=>typeof x === 'string').slice(-300) : []
+    };
+    const cambio = nuevo.diasAlerta !== config.diasAlerta || nuevo.ultimoRespaldo !== config.ultimoRespaldo
+      || nuevo.repetidosIgnorados.join('|') !== (config.repetidosIgnorados || []).join('|');
+    config = nuevo;
+    return cambio;
+  }catch(e){ return false; } // todavía no hay ajustes guardados: quedan los valores por defecto
+}
+async function updateConfig(parcial){
+  await refreshConfig(); // partimos de lo último guardado, para no pisar lo que cambió otro celular
+  Object.assign(config, parcial);
+  try{
+    await window.storage.set('config', JSON.stringify(config), true);
+    setSyncStatus(true);
+  }catch(e){ showToast('Error guardando (revisá tu conexión)'); setSyncStatus(false); }
+}
+
+// ---------- Fechas y tiempo sin venderse ----------
+function inicioDelDia(d){ const x = new Date(d); x.setHours(0,0,0,0); return x; }
+function diasDesde(iso){ // días de calendario entre esa fecha y hoy (0 = hoy)
+  const t = new Date(iso);
+  if(isNaN(t)) return null;
+  return Math.max(0, Math.round((inicioDelDia(new Date()) - inicioDelDia(t)) / 86400000));
+}
+function haceTexto(n){
+  if(n <= 0) return 'hoy';
+  if(n === 1) return 'ayer';
+  if(n < 60) return `hace ${n} días`;
+  return `hace ${Math.floor(n/30)} meses`;
+}
+function contarVentas(arr){ return new Set(arr.map(s=>s.ventaId || s.id)).size; }
+function textoVentas(n){ return `${n} venta${n === 1 ? '' : 's'}`; }
+function escapeAttr(str){ return escapeHtml(str).replace(/"/g, '&quot;'); }
+
+// ---------- Vendedores (se juntan "Ana", "ana " y "ANA" como la misma persona) ----------
+function claveVendedor(n){ return normalizeText(n).trim().replace(/\s+/g, ' '); }
+function nombreVendedorCanonico(escrito){
+  const limpio = escrito.trim().replace(/\s+/g, ' ');
+  const k = claveVendedor(limpio);
+  const previo = sales.find(s=>s.vendedor && s.vendedor !== 'Sin especificar' && claveVendedor(s.vendedor) === k);
+  return previo ? previo.vendedor : limpio;
+}
+function listaVendedores(){
+  const vistos = new Map();
+  for(const s of sales){
+    if(!s.vendedor || s.vendedor === 'Sin especificar') continue;
+    const k = claveVendedor(s.vendedor);
+    if(!vistos.has(k)) vistos.set(k, s.vendedor);
+  }
+  return [...vistos.values()].sort((a,b)=>a.localeCompare(b));
+}
+function renderVendedores(){
+  const dl = document.getElementById('vendedoresLista');
+  if(!dl) return;
+  dl.innerHTML = listaVendedores().map(n=>`<option value="${escapeAttr(n)}">`).join('');
+}
+
+// ---------- Espacio usado (cada bloque de datos admite unos 5 MB) ----------
+const LIMITE_BYTES = 5 * 1024 * 1024;
+let usoCache = { rev: -1, n: -1, bytes: 0 };
+function bytesVentas(){
+  if(usoCache.rev === salesRev && usoCache.n === sales.length) return usoCache.bytes;
+  const b = new Blob([JSON.stringify({ rev: salesRev, items: sales })]).size;
+  usoCache = { rev: salesRev, n: sales.length, bytes: b };
+  return b;
+}
+function bytesProductos(){
+  return new Blob([JSON.stringify({ rev: productsRev, items: products.map(p=>{ const { imagen, ...r } = p; return r; }) })]).size;
+}
+function renderUso(){
+  const el = document.getElementById('usoInfo');
+  if(!el) return;
+  const v = bytesVentas(), p = bytesProductos();
+  const mb = b => (b / 1024 / 1024).toFixed(2);
+  const pv = Math.round(v / LIMITE_BYTES * 100), pp = Math.round(p / LIMITE_BYTES * 100);
+  el.textContent = `Espacio usado: ventas ${mb(v)} de 5 MB (${pv}%) · productos ${mb(p)} de 5 MB (${pp}%)`;
+  el.style.color = (pv >= 80 || pp >= 80) ? 'var(--danger)' : 'var(--text-dim)';
+}
+
+function mapaUltimaVenta(){ // una sola pasada por las ventas: {idProducto: fecha de su última venta}
+  const m = {};
+  for(const s of sales){
+    if(s.productId && s.fecha && (!m[s.productId] || s.fecha > m[s.productId])) m[s.productId] = s.fecha;
+  }
+  return m;
+}
+function estadoRotacion(p, ultimaMap){
+  const ult = ultimaMap[p.id];
+  const ref = ult || p.creadoEn;
+  if(!ref) return null;
+  const dias = diasDesde(ref);
+  if(dias === null) return null;
+  // Un producto agotado no se puede vender: no tiene sentido alertarlo
+  return { dias, vendido: !!ult, alerta: p.stock > 0 && dias >= config.diasAlerta };
+}
+function textoRotacion(r){
+  if(r.alerta) return `Sin venderse ${r.dias <= 1 ? 'desde ' : ''}${haceTexto(r.dias)}`;
+  return r.vendido ? `Última venta: ${haceTexto(r.dias)}` : `Sin ventas · contando desde ${haceTexto(r.dias)}`;
+}
+// Productos viejos sin fecha de alta: empiezan a contar desde hoy
+function asegurarCreadoEn(){
+  let cambio = false;
+  const ahora = new Date().toISOString();
+  products.forEach(p=>{ if(!p.creadoEn){ p.creadoEn = ahora; cambio = true; } });
+  return cambio;
+}
+
+async function loadData(isBackgroundSync){
+  if((restoring || exportando) && isBackgroundSync) return; // no pisar datos mientras se restaura o respalda
+  let changed = false;
+  let seMide = false; // true si de verdad no existe todavía el dato (no un fallo de lectura)
+
+  const rp = await leerClave('productos');
+  if(rp.ok){
+    seMide = rp.value === null;
+    if(!(isBackgroundSync && rp.value !== null && rp.value === rawProductos)){ // si el texto no cambió, no se vuelve a procesar
+      const parsed = parseVersioned(rp.value);
+      // En sync de fondo solo aceptamos datos con versión MÁS NUEVA que la nuestra,
+      // así nunca pisamos un guardado que acabamos de hacer.
+      const adopt = isBackgroundSync ? parsed.rev > productsRev : parsed.rev >= productsRev;
+      if(adopt){
+        products = parsed.items;
+        productsRev = parsed.rev;
+        changed = true;
+        if(isBackgroundSync) productosPendientes = false; // otro celular guardó datos más nuevos: ya no se puede aplicar encima lo nuestro
+      }
+      rawProductos = rp.value;
+    }
+  }else if(!isBackgroundSync){
+    products = [];
+  }
+
+  const rs = await leerClave('ventas');
+  if(rs.ok){
+    if(!(isBackgroundSync && rs.value !== null && rs.value === rawVentas)){
+      const parsed = parseVersioned(rs.value);
+      const adopt = isBackgroundSync ? parsed.rev > salesRev : parsed.rev >= salesRev;
+      if(adopt){
+        sales = parsed.items;
+        salesRev = parsed.rev;
+        changed = true;
+      }
+      rawVentas = rs.value;
+    }
+  }else if(!isBackgroundSync){
+    sales = [];
+  }
+
+  // Productos de ejemplo solo la primera vez que se abre (si el dato no existe), nunca por un fallo de lectura
+  if(!isBackgroundSync && products.length === 0 && seMide){
+    await esperar(700); // segunda comprobación antes de escribir nada: no se pisa lo guardado por un error de lectura pasajero
+    const otra = await leerClave('productos');
+    if(otra.ok && otra.value !== null) return loadData(false); // apareció: se carga lo guardado
+    if(!otra.ok) return;                                       // no se puede leer ahora: no se escribe nada, la revisión de fondo lo reintenta
+    products = [
+      { id: cryptoId(), nombre:'Soporte Gooseneck', categoria:'Gooseneck', precio:35, costo:14, stock:8, imagen:'' },
+      { id: cryptoId(), nombre:'Trípode slim cromado', categoria:'Trípode', precio:45, costo:18, stock:5, imagen:'' },
+      { id: cryptoId(), nombre:'Base acrílica', categoria:'Base', precio:25, costo:9, stock:12, imagen:'' },
+    ];
+    await saveProducts();
+    changed = true;
+  }
+
+  if(!restoring && asegurarCreadoEn()){
+    await saveProducts();
+    changed = true;
+  }
+  if(productosPendientes && !restoring){ // una venta se registró pero su descuento de stock no llegó a guardarse: se reintenta
+    if(await saveProducts(true)) productosPendientes = false; // sin avisos repetidos mientras no haya conexión
+  }
+
+  const imagesUpdated = await syncProductImages(isBackgroundSync);
+  if(imagesUpdated) changed = true;
+
+  if(await refreshConfig()) changed = true;
+  setSyncStatus(rp.ok && rs.ok); // el punto de arriba se pone rojo si no se pudo leer lo guardado
+
+  if(changed){
+    // No pisar el modal si alguien está editando un producto en este momento
+    if(!productModalOpen){
+      renderProducts();
+    }
+    renderVentaSearch();
+    renderSales();
+    renderVendedores();
+    renderCategorias();
+    renderRestockPanel();
+    renderAjustes();
+    if(document.getElementById('view-resumen').classList.contains('active')) renderSummary();
+  }
+  renderBackupBanner();
+  document.getElementById('footStatus').textContent = products.length + ' productos · ' + sales.length + ' ventas';
+}
+
+
+// Devuelven true si se guardó y false si no (así quien las llama, como la restauración, puede saberlo)
+async function saveProducts(silencioso){
+  const nextRev = productsRev + 1;
+  try{
+    const stripped = products.map(p=>{
+      const {imagen, ...rest} = p;
+      return rest;
+    });
+    const texto = JSON.stringify({rev: nextRev, items: stripped});
+    await guardarClave('productos', texto);
+    productsRev = nextRev;
+    rawProductos = texto;
+    setSyncStatus(true);
+    return true;
+  }catch(e){ if(!silencioso) showToast('Error guardando (revisá tu conexión)'); setSyncStatus(false); return false; }
+}
+async function saveSales(){
+  const nextRev = salesRev + 1;
+  try{
+    const texto = JSON.stringify({rev: nextRev, items: sales});
+    await guardarClave('ventas', texto);
+    salesRev = nextRev;
+    rawVentas = texto;
+    setSyncStatus(true);
+    return true;
+  }catch(e){ showToast('Error guardando (revisá tu conexión)'); setSyncStatus(false); return false; }
+}
+function setSyncStatus(ok){
+  document.getElementById('syncDot').style.background = ok ? 'var(--ok)' : 'var(--danger)';
+  document.getElementById('syncLabel').textContent = ok ? 'Sincronizado' : 'Sin conexión';
+}
+function cryptoId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+// ---------- Confirmación propia (los navegadores dentro del enlace publicado bloquean confirm() nativo) ----------
+function showConfirm(message, onConfirm, okLabel, opts){
+  opts = opts || {};
+  document.getElementById('confirmModalTitle').textContent = opts.titulo || '¿Confirmar?';
+  document.getElementById('confirmModalMsg').textContent = message;
+  document.getElementById('confirmModalCancel').style.display = opts.soloAceptar ? 'none' : '';
+  document.getElementById('confirmModalOverlay').classList.add('active');
+  const okBtn = document.getElementById('confirmModalOk');
+  const newOkBtn = okBtn.cloneNode(true); // limpia listeners anteriores
+  newOkBtn.textContent = okLabel || 'Eliminar'; // por defecto sigue diciendo "Eliminar"
+  if(okLabel){ newOkBtn.style.background = ''; newOkBtn.style.borderColor = ''; } // solo "Eliminar" va en rojo
+  okBtn.parentNode.replaceChild(newOkBtn, okBtn);
+  newOkBtn.addEventListener('click', ()=>{
+    closeConfirmModal();
+    onConfirm();
+  });
+}
+function closeConfirmModal(){
+  document.getElementById('confirmModalOverlay').classList.remove('active');
+}
+// Mensaje con un solo botón (resultados de respaldo, errores, etc.)
+function mostrarAviso(texto, titulo){
+  showConfirm(texto, ()=>{}, 'Entendido', { soloAceptar:true, titulo: titulo || 'Aviso' });
+}
+function mostrarProgreso(titulo, msg, frac){
+  document.getElementById('progresoTitulo').textContent = titulo;
+  document.getElementById('progresoMsg').textContent = msg;
+  document.getElementById('progresoFill').style.width = Math.round(Math.max(0, Math.min(1, frac || 0)) * 100) + '%';
+  document.getElementById('progresoOverlay').classList.add('active');
+}
+function ocultarProgreso(){
+  document.getElementById('progresoOverlay').classList.remove('active');
+}
+
+// Revisa cambios de otros usuarios cada pocos segundos (simula tiempo real)
+setInterval(()=>{ loadData(true).catch(()=>setSyncStatus(false)); }, 4000);
+
+// ---------- Nav ----------
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    item.classList.add('active');
+    document.getElementById('view-'+item.dataset.view).classList.add('active');
+    if(item.dataset.view === 'resumen') renderSummary();
+    if(item.dataset.view === 'ventas') renderVentaSearch();
+  });
+});
+
+// ---------- Render: catálogo ----------
+function ordenarProductos(lista, ultimaMap){
+  if(catalogoOrden === 'antiguos') return lista; // el orden en que se fueron cargando
+  const copia = [...lista];
+  const ref = p => ultimaMap[p.id] || p.creadoEn || '';
+  if(catalogoOrden === 'nombre') copia.sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||''));
+  else if(catalogoOrden === 'stock') copia.sort((a,b)=>a.stock - b.stock);
+  else if(catalogoOrden === 'sinvender') copia.sort((a,b)=>((b.stock>0) - (a.stock>0)) || (ref(a) || '9').localeCompare(ref(b) || '9'));
+  else copia.reverse(); // 'nuevos': el último que cargaste primero
+  return copia;
+}
+function mostrarMasProductos(){ catalogoMostrar += 40; renderProducts(); }
+
+const FILTROS_CATALOGO = [
+  { k:'todos',     t:'Todos',      f:()=>true },
+  { k:'sinfoto',   t:'Sin foto',   f:p=>!p.imagen },
+  { k:'sinstock',  t:'Sin stock',  f:p=>stockVisible(p) <= 0 },
+  { k:'bajo',      t:'Stock bajo', f:p=>stockVisible(p) > 0 && stockVisible(p) <= 3 },
+  { k:'sinprecio', t:'Sin precio', f:p=>!(p.precio > 0) },
+  { k:'sincosto',  t:'Sin costo',  f:p=>!(p.costo > 0) }
+];
+function setFiltroCatalogo(k){
+  catalogoFiltro = (catalogoFiltro === k && k !== 'todos') ? 'todos' : k; // tocar de nuevo el filtro activo lo quita
+  catalogoMostrar = 40;
+  renderProducts();
+}
+function renderFiltrosCatalogo(){
+  const el = document.getElementById('catalogoFiltros');
+  if(!el) return;
+  let html = '';
+  if(products.length){
+    const cuentas = {};
+    FILTROS_CATALOGO.forEach(F=>{ cuentas[F.k] = F.k === 'todos' ? products.length : products.filter(F.f).length; });
+    html = FILTROS_CATALOGO.filter(F=>F.k === 'todos' || cuentas[F.k] > 0 || F.k === catalogoFiltro).map(F=>
+      `<div class="chip${catalogoFiltro === F.k ? ' active' : ''}" onclick="setFiltroCatalogo('${F.k}')">${F.t}${F.k === 'todos' ? '' : ' · ' + cuentas[F.k]}</div>`
+    ).join('');
+  }
+  if(el.dataset.html === html) return;
+  el.dataset.html = html;
+  el.innerHTML = html;
+}
+
+// Stock con − / +: se ve al instante y se guarda junto un momento después (sobre lo último guardado, para no pisar una venta de otro celular)
+function stockVisible(p){
+  return Math.max(0, (parseInt(p.stock) || 0) + (stockDelta[p.id] || 0) + (stockVuelo[p.id] || 0));
+}
+function claseStock(n){ return n <= 0 ? 'stock-danger' : (n <= 3 ? 'stock-warn' : 'stock-ok'); }
+function pintarStock(p){
+  const ctl = document.getElementById('stockCtl-' + p.id);
+  if(!ctl) return;
+  const n = stockVisible(p);
+  const pill = ctl.querySelector('.stock-pill');
+  pill.textContent = `${n} en stock`;
+  pill.className = 'stock-pill ' + claseStock(n);
+  ctl.querySelector('.stock-btn').disabled = n <= 0;
+}
+function ajustarStock(id, d){
+  const p = products.find(x=>x.id === id);
+  if(!p || restoring) return;
+  const actual = stockVisible(p);
+  const nuevo = Math.max(0, actual + d);
+  if(nuevo === actual) return;
+  stockDelta[id] = (stockDelta[id] || 0) + (nuevo - actual);
+  pintarStock(p);
+  clearTimeout(stockTimer);
+  stockTimer = setTimeout(guardarStockPendiente, 900);
+}
+async function guardarStockPendiente(){
+  if(guardandoStock){ stockTimer = setTimeout(guardarStockPendiente, 400); return; }
+  if(restoring){ stockDelta = {}; renderProducts(); return; } // se está restaurando un respaldo: esos toques ya no corresponden
+  const lote = stockDelta;
+  const ids = Object.keys(lote).filter(id=>lote[id]);
+  stockDelta = {};
+  if(!ids.length) return;
+  guardandoStock = true;
+  stockVuelo = lote;
+  try{
+    await loadData(true); // trae lo último guardado (otro celular pudo vender justo ahora)
+    const previos = [];
+    for(const id of ids){
+      const p = products.find(x=>x.id === id);
+      if(p){ previos.push([p, p.stock]); p.stock = Math.max(0, (parseInt(p.stock) || 0) + lote[id]); }
+    }
+    stockVuelo = {}; // desde acá el cambio ya está dentro de p.stock
+    if(!previos.length){ renderProducts(); return; }
+    if(await saveProducts(true)){
+      renderProducts();
+      renderVentaSearch();
+      showToast(previos.length === 1 ? `Stock de ${previos[0][0].nombre}: ${previos[0][0].stock}` : `Stock actualizado en ${previos.length} productos`);
+    }else{
+      previos.forEach(([p, antes])=>{ p.stock = antes; });
+      renderProducts();
+      showToast('No se pudo guardar el stock (revisá tu conexión). Probá de nuevo.');
+    }
+  }catch(e){
+    stockVuelo = {};
+    renderProducts();
+    showToast('No se pudo guardar el stock. Probá de nuevo.');
+  }finally{
+    stockVuelo = {};
+    guardandoStock = false;
+    if(Object.keys(stockDelta).length){ clearTimeout(stockTimer); stockTimer = setTimeout(guardarStockPendiente, 300); }
+  }
+}
+
+function renderProducts(){
+  renderRepetidosBanner();
+  renderFiltrosCatalogo();
+  const grid = document.getElementById('productGrid');
+  const cuenta = document.getElementById('catalogoCuenta');
+  if(cuenta) cuenta.textContent = `${products.length} producto${products.length === 1 ? '' : 's'}`;
+  if(products.length === 0){
+    grid.innerHTML = '<div class="empty-state">Todavía no agregaste productos. Usá "+ Nuevo producto".</div>';
+    return;
+  }
+  const searchEl = document.getElementById('catalogoSearch');
+  const query = searchEl ? searchEl.value : '';
+  let base = query.trim() ? searchProducts(query) : products;
+  const filtro = FILTROS_CATALOGO.find(F=>F.k === catalogoFiltro) || FILTROS_CATALOGO[0];
+  if(filtro.k !== 'todos') base = base.filter(filtro.f);
+  if(base.length === 0){
+    grid.innerHTML = filtro.k !== 'todos'
+      ? `<div class="empty-state">${query.trim() ? 'Ningún producto de esa búsqueda cumple el filtro "' + filtro.t + '".' : 'Ya no hay productos en "' + filtro.t + '". Tocá "Todos" para ver el resto.'}</div>`
+      : '<div class="empty-state">No encontré productos con esa búsqueda.</div>';
+    catalogoVisibles = [];
+    return;
+  }
+  const ultimaMap = mapaUltimaVenta();
+  // Si hay texto en el buscador y el orden es el de siempre, se respeta la relevancia de la búsqueda
+  const todos = (query.trim() && catalogoOrden === 'nuevos') ? base : ordenarProductos(base, ultimaMap);
+  const visibles = todos.slice(0, catalogoMostrar); // con cientos de productos con foto, dibujar todos pondría lenta la pantalla
+  catalogoVisibles = visibles.map(p=>p.id);
+  const html = visibles.map(p=>{
+    const stockN = stockVisible(p);
+    const stockClass = claseStock(stockN);
+    const rot = estadoRotacion(p, ultimaMap);
+    const rotHtml = rot ? `<div class="sin-venta ${rot.alerta ? 'alerta' : ''}">${escapeHtml(textoRotacion(rot))}</div>` : '';
+    const thumb = p.imagen
+      ? `<img src="${p.imagen}" alt="${escapeHtml(p.nombre)}" loading="lazy" decoding="async">`
+      : `<span class="no-img">Sin imagen</span>`;
+    return `<div class="product-card">
+      <div class="tag-hole"></div>
+      <div class="product-thumb${p.imagen ? ' zoomable' : ''}" ${p.imagen ? `onclick="verImagen('${p.id}','catalogo')" title="Ver foto grande"` : ''}>${thumb}</div>
+      <div class="product-row" style="margin-bottom:-4px;">
+        <span class="product-cat">${escapeHtml(p.categoria || 'General')}</span>
+        ${p.codigo ? `<span class="stock-pill" style="color:var(--steel); border-color:var(--steel-dim);">${escapeHtml(p.codigo)}</span>` : ''}
+      </div>
+      <div class="product-name">${escapeHtml(p.nombre)}</div>
+      <div class="product-row">
+        <span class="product-price">Bs ${Number(p.precio).toFixed(2)}</span>
+        <span class="stock-ctl" id="stockCtl-${p.id}">
+          <button class="stock-btn" onclick="ajustarStock('${p.id}',-1)" aria-label="Restar uno al stock"${stockN <= 0 ? ' disabled' : ''}>−</button>
+          <span class="stock-pill ${stockClass}">${stockN} en stock</span>
+          <button class="stock-btn" onclick="ajustarStock('${p.id}',1)" aria-label="Sumar uno al stock">+</button>
+        </span>
+      </div>
+      <div class="product-row"><span>Costo: Bs ${Number(p.costo).toFixed(2)}</span><span>Margen: Bs ${(p.precio - p.costo).toFixed(2)}</span></div>
+      ${rotHtml}
+      <div class="card-actions">
+        <button class="btn" onclick="openProductModal('${p.id}')">Editar</button>
+        <button class="btn btn-danger" onclick="deleteProduct('${p.id}')">Eliminar</button>
+      </div>
+    </div>`;
+  }).join('');
+  let pie = '';
+  if(todos.length > visibles.length){
+    pie = `<div class="mostrar-mas"><div class="mm-cuenta">Mostrando ${visibles.length} de ${todos.length} productos</div><button class="btn" onclick="mostrarMasProductos()">Mostrar ${Math.min(40, todos.length - visibles.length)} más</button></div>`;
+  }else if(todos.length > 40){
+    pie = `<div class="mostrar-mas"><div class="mm-cuenta">${todos.length} productos en total</div></div>`;
+  }
+  grid.innerHTML = html + pie;
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str ?? '';
+  return d.innerHTML;
+}
+
+// ---------- Reposición de stock ----------
+function renderRestockPanel(){
+  const panel = document.getElementById('restockPanel');
+  if(!panel) return; // la vista todavía no está en el DOM
+  const necesitan = products.filter(p=>p.necesitaReponer);
+  restockVisibles = necesitan.map(p=>p.id);
+
+  if(necesitan.length === 0){
+    panel.innerHTML = `
+      <div class="restock-panel ok">
+        <div class="restock-title">Reposición</div>
+        <div class="restock-row" style="border-bottom:none; padding:2px 4px;">
+          <span class="repo-pill done">Nada por reponer en el puesto</span>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  panel.innerHTML = `
+    <div class="restock-panel">
+      <div class="restock-title">Reposición — ${necesitan.length} producto${necesitan.length>1?'s':''} vendido${necesitan.length>1?'s':''}, falta${necesitan.length>1?'n':''} en el puesto</div>
+      ${necesitan.map(p=>`
+        <div class="restock-row" id="restockRow-${p.id}">
+          ${p.imagen ? `<div class="restock-thumb zoomable" onclick="verImagen('${p.id}','repo')" title="Ver foto grande"><img src="${p.imagen}" alt="${escapeHtml(p.nombre)}" loading="lazy" decoding="async"></div>` : ''}
+          <div class="restock-info">
+            <div class="restock-name">${escapeHtml(p.nombre)}</div>
+            ${p.codigo ? `<div class="restock-meta">${escapeHtml(p.codigo)}</div>` : ''}
+          </div>
+          <span class="repo-pill">Necesita reponerse</span>
+          <button class="btn btn-primary" onclick="marcarRepuesto('${p.id}')">Repuesto</button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+async function marcarRepuesto(id){
+  const p = products.find(x=>x.id===id);
+  if(!p) return;
+
+  // Feedback inmediato: la fila se pone verde antes de re-renderizar el panel
+  const row = document.getElementById(`restockRow-${id}`);
+  if(row){
+    const pill = row.querySelector('.repo-pill');
+    const btn = row.querySelector('.btn');
+    if(pill){ pill.classList.add('done'); pill.textContent = 'Repuesto ✓'; }
+    if(btn){ btn.disabled = true; btn.style.opacity = 0.5; }
+  }
+
+  const antesNec = p.necesitaReponer, antesRep = p.repuestoEn;
+  p.necesitaReponer = false;
+  p.repuestoEn = new Date().toISOString(); // sirve para saber si una venta anulada ya no deja nada por reponer
+  if(!(await saveProducts())){
+    p.necesitaReponer = antesNec; p.repuestoEn = antesRep; // no se guardó: vuelve a quedar por reponer
+    renderRestockPanel();
+    showToast('No se pudo guardar (revisá tu conexión). Probá de nuevo.');
+    return;
+  }
+  setTimeout(()=>{ renderRestockPanel(); }, 700);
+  showToast(`${p.nombre} repuesto en el puesto`);
+}
+
+// ---------- Modal producto ----------
+// Categorías: se sugieren las que ya usaste y se junta "gooseneck", "Gooseneck " y "GOOSENECK" en una sola
+function categoriaCanonica(escrita){
+  const limpio = (escrita || '').trim().replace(/\s+/g, ' ');
+  if(!limpio) return '';
+  const k = normalizeText(limpio);
+  const previa = products.find(p=>p.categoria && normalizeText(p.categoria).trim().replace(/\s+/g, ' ') === k);
+  return previa ? previa.categoria : limpio;
+}
+function renderCategorias(){
+  const dl = document.getElementById('categoriasLista');
+  if(!dl) return;
+  const vistos = new Map();
+  for(const p of products){
+    if(!p.categoria) continue;
+    const k = normalizeText(p.categoria).trim();
+    if(!vistos.has(k)) vistos.set(k, p.categoria);
+  }
+  dl.innerHTML = [...vistos.values()].sort((a,b)=>a.localeCompare(b)).map(c=>`<option value="${escapeAttr(c)}">`).join('');
+}
+
+function openProductModal(id){
+  imgToken++;
+  productModalOpen = true;
+  document.getElementById('productModalOverlay').classList.add('active');
+  renderCategorias();
+  document.getElementById('btnGuardarOtro').style.display = id ? 'none' : '';
+  if(id){
+    const p = products.find(x=>x.id===id);
+    document.getElementById('productModalTitle').textContent = 'Editar producto';
+    document.getElementById('productId').value = p.id;
+    document.getElementById('pNombre').value = p.nombre;
+    document.getElementById('pCodigo').value = p.codigo || '';
+    document.getElementById('pCategoria').value = p.categoria || '';
+    document.getElementById('pPrecio').value = p.precio;
+    document.getElementById('pCosto').value = p.costo;
+    document.getElementById('pStock').value = p.stock;
+    modalStockInicial = p.stock;
+    setImagePreview(p.imagen || '');
+  }else{
+    document.getElementById('productModalTitle').textContent = 'Nuevo producto';
+    document.getElementById('productId').value = '';
+    ['pNombre','pCodigo','pCategoria','pPrecio','pCosto','pStock'].forEach(id=>document.getElementById(id).value='');
+    modalStockInicial = null;
+    setImagePreview('');
+    // al cargar un producto nuevo el cursor queda directo en el nombre
+    setTimeout(()=>{ const n = document.getElementById('pNombre'); if(n && productModalOpen && !document.getElementById('productId').value) n.focus(); }, 60);
+  }
+}
+function closeProductModal(){
+  imgToken++;
+  productModalOpen = false;
+  document.getElementById('productModalOverlay').classList.remove('active');
+  renderProducts();
+}
+
+function setImagePreview(dataUrl){
+  document.getElementById('pImagenData').value = dataUrl || '';
+  const preview = document.getElementById('pImagenPreview');
+  preview.innerHTML = dataUrl ? `<img src="${dataUrl}" alt="preview" onclick="verImagenFormulario()" title="Ver foto grande">` : `<span class="no-img">Sin imagen</span>`;
+  document.getElementById('pImagenInput').value = '';
+  document.getElementById('pImagenCamara').value = '';
+}
+function clearImage(){ imgToken++; setImagePreview(''); }
+
+// Extensiones de imagen conocidas: algunas galerías entregan la foto con el tipo vacío, así que no basta con mirar file.type
+const EXT_IMAGEN = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i;
+const EXT_HEIC = /\.(heic|heif)$/i;
+let TIEMPO_FOTO_MS = 25000; // si la foto no abre en este tiempo se da por fallida (así Guardar no queda esperando)
+function esHeic(file){ return /heic|heif/i.test(file.type || '') || EXT_HEIC.test(file.name || ''); }
+
+// Intenta abrir la foto de dos maneras distintas; devuelve {fuente, w, h, liberar} o null si ninguna funcionó
+async function abrirImagen(file){
+  // 1) createImageBitmap: respeta la rotación de la foto y abre más formatos
+  if(typeof createImageBitmap === 'function'){
+    try{
+      let bmp;
+      try{ bmp = await createImageBitmap(file, { imageOrientation:'from-image' }); }
+      catch(e){ bmp = await createImageBitmap(file); }
+      return { fuente:bmp, w:bmp.width, h:bmp.height, liberar:()=>{ try{ bmp.close(); }catch(e){} } };
+    }catch(e){ /* se prueba el otro método */ }
+  }
+  // 2) <img> con un enlace temporal al archivo
+  const url = URL.createObjectURL(file);
+  try{
+    const img = await new Promise((ok, mal)=>{
+      const i = new Image();
+      i.onload = ()=>ok(i);
+      i.onerror = ()=>mal(new Error('no se pudo decodificar'));
+      i.src = url;
+    });
+    return { fuente:img, w:img.naturalWidth || img.width, h:img.naturalHeight || img.height, liberar:()=>URL.revokeObjectURL(url) };
+  }catch(e){
+    URL.revokeObjectURL(url);
+    return null;
+  }
+}
+
+function onImageSelected(event){
+  const input = event.target;
+  const file = input.files && input.files[0];
+  if(!file) return;
+  // Solo se rechaza si el archivo dice claramente que NO es una imagen. Con tipo vacío o genérico (pasa con algunas galerías y con fotos HEIC)
+  // se intenta abrir igual: si de verdad no es una foto, avisa abajo que no se pudo leer.
+  const tipo = (file.type || '').toLowerCase();
+  const tipoGenerico = tipo === '' || tipo === 'application/octet-stream' || tipo === 'binary/octet-stream';
+  const pareceImagen = tipo.startsWith('image/') || tipoGenerico || EXT_IMAGEN.test(file.name || '');
+  if(!pareceImagen){
+    showToast('Elegí un archivo de imagen'); input.value = ''; return;
+  }
+
+  const token = imgToken;
+  const previa = document.getElementById('pImagenData').value;
+  document.getElementById('pImagenPreview').innerHTML = '<span class="no-img">Preparando…</span>';
+
+  const tarea = (async ()=>{
+    let abierta = null;
+    try{
+      let reloj;
+      const limite = new Promise(ok=>{ reloj = setTimeout(()=>ok('tarde'), TIEMPO_FOTO_MS); });
+      const intento = abrirImagen(file);
+      const r = await Promise.race([intento, limite]);
+      clearTimeout(reloj);
+      if(r === 'tarde'){ intento.then(x=>{ if(x) x.liberar(); }).catch(()=>{}); } // si llega tarde, se libera
+      else abierta = r;
+    }catch(e){ abierta = null; }
+    if(!abierta){
+      if(token === imgToken){
+        setImagePreview(previa);
+        showToast(esHeic(file)
+          ? 'Foto HEIC no compatible. En el iPhone: Ajustes > Cámara > Formatos > "Más compatible", o compartila como JPG'
+          : 'No se pudo leer esa imagen. Probá con otra (JPG o PNG)');
+      }
+      return;
+    }
+    try{
+      // Redimensionar/comprimir para que no pese mucho al guardar
+      const maxDim = 640; // un poco más grande que antes para que se vea bien al ampliarla
+      let w = abierta.w, h = abierta.h;
+      if(!w || !h) throw new Error('imagen sin tamaño');
+      if(w > h && w > maxDim){ h = Math.round(h * maxDim / w); w = maxDim; }
+      else if(h > maxDim){ w = Math.round(w * maxDim / h); h = maxDim; }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); // una imagen PNG con fondo transparente no debe quedar con fondo negro
+      ctx.drawImage(abierta.fuente, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+      if(!/^data:image\/jpeg;base64,/.test(dataUrl)) throw new Error('no se pudo convertir');
+      if(token === imgToken) setImagePreview(dataUrl);
+    }catch(e){
+      if(token === imgToken){ setImagePreview(previa); showToast('No se pudo preparar esa imagen. Probá con otra (JPG o PNG)'); }
+    }finally{
+      abierta.liberar();
+    }
+  })();
+  procesandoImagen = tarea;
+  tarea.then(()=>{ if(procesandoImagen === tarea) procesandoImagen = null; });
+}
+
+async function saveProduct(forzar, otro){
+  if(guardandoProducto) return; // un segundo toque mientras se guarda no hace nada
+  guardandoProducto = true;
+  try{ await guardarProductoInterno(forzar === true, otro === true); }
+  finally{ guardandoProducto = false; }
+}
+async function guardarProductoInterno(forzar, otro){
+  if(procesandoImagen) await procesandoImagen; // si la foto todavía se está preparando, se espera
+  const id = document.getElementById('productId').value;
+  const nombre = document.getElementById('pNombre').value.trim();
+  const codigo = document.getElementById('pCodigo').value.trim();
+  const categoria = categoriaCanonica(document.getElementById('pCategoria').value);
+  const precio = Math.max(0, parseFloat(document.getElementById('pPrecio').value) || 0);
+  const costo = Math.max(0, parseFloat(document.getElementById('pCosto').value) || 0);
+  const stock = Math.max(0, parseInt(document.getElementById('pStock').value) || 0);
+  const imagen = document.getElementById('pImagenData').value || '';
+
+  if(!nombre){ showToast('Poné un nombre para el producto'); return; }
+
+  if(id && !products.find(x=>x.id===id)){
+    showToast('Ese producto ya no existe (se eliminó desde otro celular)');
+    closeProductModal();
+    return;
+  }
+
+  // Un precio en 0 o menor que el costo casi siempre es un descuido al cargar: se pregunta antes de guardar
+  if(!forzar && (precio <= 0 || (costo > 0 && precio < costo))){
+    const aviso = precio <= 0 ? 'El precio de venta está en 0.' : `El precio de venta (Bs ${precio}) es menor que el costo (Bs ${costo}).`;
+    showConfirm(`${aviso} ¿Guardar así?`, ()=>saveProduct(true, otro), 'Guardar igual', { titulo: 'Revisá el precio' });
+    return;
+  }
+
+  // Un código o un nombre repetido confunde la búsqueda y deja productos dobles: se avisa antes de guardar
+  // (al editar solo avisa si cambiaste el código o el nombre, para no molestar con algo que ya estaba así)
+  if(!forzar){
+    const previo = id ? products.find(x=>x.id === id) : null;
+    const nCod = normalizeText(codigo).trim();
+    const nNom = normalizeText(nombre).replace(/\s+/g, ' ').trim();
+    const cambioCod = !previo || normalizeText(previo.codigo || '').trim() !== nCod;
+    const cambioNom = !previo || normalizeText(previo.nombre || '').replace(/\s+/g, ' ').trim() !== nNom;
+    let dup = null;
+    if(codigo && cambioCod){
+      dup = products.find(x=>x.id !== id && x.codigo && normalizeText(x.codigo).trim() === nCod);
+      if(dup){
+        showConfirm(`Ya existe "${dup.nombre}" con el código ${dup.codigo}. ¿Guardar este producto igual?`, ()=>saveProduct(true, otro), 'Guardar igual');
+        return;
+      }
+    }
+    if(nNom && (cambioNom || cambioCod)){
+      // mismo nombre: es parecido si tiene el mismo código o si alguno de los dos no tiene código (dos códigos distintos = variantes)
+      dup = products.find(x=>{
+        if(x.id === id) return false;
+        if(normalizeText(x.nombre).replace(/\s+/g, ' ').trim() !== nNom) return false;
+        const xc = normalizeText(x.codigo || '').trim();
+        return !xc || !nCod || xc === nCod;
+      });
+      if(dup){
+        showConfirm(`Ya tenés un producto con ese nombre: "${dup.nombre}"${dup.codigo ? ' (código ' + dup.codigo + ')' : ''}, Bs ${Number(dup.precio).toFixed(2)}, stock ${dup.stock}.\n\nSi es el mismo producto, mejor editá ese en vez de crear otro. Si es una variante distinta, podés guardarlo igual.`, ()=>saveProduct(true, otro), 'Guardar igual', { titulo: 'Producto parecido' });
+        return;
+      }
+    }
+  }
+
+  let nuevoId = null;
+  if(id){
+    const p = products.find(x=>x.id===id);
+    const imagenCambio = imagen !== (p.imagen || '');
+    if(imagenCambio){
+      try{
+        if(imagen){
+          p.imgShard = await saveProductImage(id, imagen, p.imgShard);
+          knownImages[id] = imagen;
+        }else{
+          await removeProductImage(id, p.imgShard);
+          p.imgShard = undefined;
+          delete knownImages[id];
+        }
+      }catch(e){
+        showToast('No se pudo guardar la foto (revisá tu conexión). Probá de nuevo.');
+        return; // el formulario queda abierto, no se pierde nada de lo escrito
+      }
+    }
+    // Si el stock no se tocó en el formulario se conserva el actual: otro celular pudo vender mientras se editaba
+    const stockFinal = (modalStockInicial !== null && stock === modalStockInicial) ? p.stock : stock;
+    Object.assign(p, {nombre, codigo, categoria, precio, costo, stock: stockFinal, imagen});
+  }else{
+    nuevoId = cryptoId();
+    let imgShard;
+    if(imagen){
+      try{
+        imgShard = await saveProductImage(nuevoId, imagen);
+        knownImages[nuevoId] = imagen;
+      }catch(e){
+        showToast('No se pudo guardar la foto (revisá tu conexión). Probá de nuevo.');
+        return;
+      }
+    }
+    products.push({ id: nuevoId, nombre, codigo, categoria, precio, costo, stock, imagen, imgShard, creadoEn: new Date().toISOString() });
+  }
+  if(!(await saveProducts())){
+    // No se pudo guardar: el producto nuevo se saca de la lista para que no quede a medias y el formulario sigue abierto con lo escrito
+    if(nuevoId) products = products.filter(x=>x.id !== nuevoId);
+    showToast('No se pudo guardar el producto. Revisá tu conexión y probá de nuevo.');
+    return;
+  }
+  renderProducts();
+  renderVentaSearch();
+  renderRestockPanel();
+  renderCategorias();
+  if(otro && !id){
+    openProductModal(); // formulario limpio para el siguiente producto
+    document.getElementById('pCategoria').value = categoria; // se conserva la categoría: suele repetirse
+    showToast(`Guardado ✓ · ${products.length} productos`);
+  }else{
+    closeProductModal();
+    showToast('Producto guardado');
+  }
+}
+async function deleteProduct(id){
+  showConfirm('¿Eliminar este producto?', async ()=>{
+    const p = products.find(x=>x.id===id);
+    if(!p) return;
+    const antes = products;
+    products = products.filter(x=>x.id!==id);
+    if(!(await saveProducts())){
+      products = antes; // no se pudo guardar: el producto sigue en el catálogo
+      renderProducts(); renderVentaSearch(); renderRestockPanel();
+      showToast('No se pudo eliminar (revisá tu conexión). Probá de nuevo.');
+      return;
+    }
+    try{ await removeProductImage(id, p.imgShard); }catch(e){ /* la foto queda huérfana, no impide eliminar el producto */ }
+    delete knownImages[id];
+    renderProducts();
+    renderVentaSearch();
+    renderRestockPanel();
+    showToast('Producto eliminado');
+  });
+}
+
+// ---------- Productos repetidos: buscar y unir ----------
+let repGrupos = [];      // grupos que se están mostrando (listas de productos)
+let repTrabajando = false;
+function claveRepetido(grupo){ return grupo.map(p=>p.id).sort().join('+'); }
+function buscarRepetidos(incluirIgnorados){
+  const n = products.length;
+  const padre = Array.from({length:n}, (_, i)=>i);
+  const raiz = i=>{ while(padre[i] !== i){ padre[i] = padre[padre[i]]; i = padre[i]; } return i; };
+  const unir = (a, b)=>{ a = raiz(a); b = raiz(b); if(a !== b) padre[b] = a; };
+  const cods = products.map(p=>normalizeText(p.codigo).replace(/\s+/g, ''));
+  const noms = products.map(p=>normalizeText(p.nombre).replace(/\s+/g, ' ').trim());
+  const porCodigo = new Map(), porId = new Map(), porNombre = new Map();
+  for(let i=0; i<n; i++){
+    const id = products[i].id;
+    if(porId.has(id)) unir(porId.get(id), i); else porId.set(id, i);
+    if(cods[i]){ if(porCodigo.has(cods[i])) unir(porCodigo.get(cods[i]), i); else porCodigo.set(cods[i], i); }
+    if(noms[i]){ if(!porNombre.has(noms[i])) porNombre.set(noms[i], []); porNombre.get(noms[i]).push(i); }
+  }
+  // mismo nombre: cuenta como repetido si tienen el mismo código o si alguno no tiene código (dos códigos distintos = variantes distintas)
+  porNombre.forEach(arr=>{
+    for(let a=0; a<arr.length; a++) for(let b=a+1; b<arr.length; b++){
+      const i = arr[a], j = arr[b];
+      if(!cods[i] || !cods[j] || cods[i] === cods[j]) unir(i, j);
+    }
+  });
+  const mapa = new Map();
+  for(let i=0; i<n; i++){ const r = raiz(i); if(!mapa.has(r)) mapa.set(r, []); mapa.get(r).push(products[i]); }
+  const ign = new Set(config.repetidosIgnorados || []);
+  const grupos = [];
+  mapa.forEach(g=>{
+    if(g.length < 2) return;
+    if(!incluirIgnorados && ign.has(claveRepetido(g))) return;
+    g.sort((a, b)=>String(a.creadoEn || '').localeCompare(String(b.creadoEn || '')));
+    grupos.push(g);
+  });
+  grupos.sort((a, b)=>normalizeText(a[0].nombre).localeCompare(normalizeText(b[0].nombre)));
+  return grupos;
+}
+function renderRepetidosBanner(){
+  const el = document.getElementById('repetidosBanner');
+  if(!el) return;
+  const grupos = buscarRepetidos();
+  let html = '';
+  if(grupos.length){
+    const total = grupos.reduce((t, g)=>t + g.length, 0);
+    html = `<div class="aviso-banner"><span>Hay ${total} productos que parecen repetidos (${grupos.length} grupo${grupos.length === 1 ? '' : 's'}).</span><button class="btn btn-primary" onclick="abrirRepetidos()">Revisar repetidos</button></div>`;
+  }
+  if(el.dataset.html === html) return;
+  el.dataset.html = html;
+  el.innerHTML = html;
+}
+function textoDatosProducto(p){
+  const f = fechaValida(p.creadoEn) ? new Date(p.creadoEn).toLocaleDateString('es-BO') : '—';
+  return `${escapeHtml(p.codigo || 'sin código')} · ${escapeHtml(p.categoria || 'General')}<br>Bs ${Number(p.precio).toFixed(2)} · costo Bs ${Number(p.costo).toFixed(2)} · stock ${p.stock}<br>Creado: ${f}`;
+}
+function renderRepetidosLista(){
+  repGrupos = buscarRepetidos();
+  const cont = document.getElementById('repetidosLista');
+  if(!repGrupos.length){ cont.innerHTML = ''; return 0; }
+  cont.innerHTML = repGrupos.map((g, gi)=>{
+    const tarjetas = g.map((p, k)=>`
+      <div class="rep-card">
+        <div class="rep-thumb">${p.imagen ? `<img src="${p.imagen}" alt="">` : 'Sin foto'}</div>
+        <div class="rep-info"><div class="rep-nombre">${escapeHtml(p.nombre)}</div><div class="rep-datos">${textoDatosProducto(p)}</div></div>
+        <button class="btn btn-primary" onclick="elegirRepetido(${gi}, ${k})">Quedarme con este</button>
+      </div>`).join('');
+    return `<div class="rep-group"><div class="rep-titulo">Grupo ${gi + 1} de ${repGrupos.length}</div>${tarjetas}<button class="btn btn-ghost" style="width:100%; margin-top:6px;" onclick="ignorarRepetido(${gi})">No son repetidos, dejarlos así</button></div>`;
+  }).join('');
+  return repGrupos.length;
+}
+function abrirRepetidos(){
+  if(!renderRepetidosLista()){ showToast('No encontré productos repetidos'); return; }
+  document.getElementById('repetidosOverlay').classList.add('active');
+  document.getElementById('repetidosOverlay').querySelector('.modal').scrollTop = 0;
+}
+function cerrarRepetidos(){
+  document.getElementById('repetidosOverlay').classList.remove('active');
+  renderRepetidosBanner();
+}
+function refrescarRepetidos(silencioso){
+  const quedan = renderRepetidosLista();
+  if(!quedan){ cerrarRepetidos(); if(!silencioso) showToast('Listo, ya no quedan productos repetidos'); }
+  return quedan;
+}
+function elegirRepetido(gi, k){
+  const grupo = repGrupos[gi];
+  const quedar = grupo && grupo[k];
+  if(!quedar || !products.includes(quedar)){ refrescarRepetidos(); showToast('La lista cambió. Revisá de nuevo.'); return; }
+  const borrar = grupo.filter(x=>x !== quedar && products.includes(x));
+  if(!borrar.length){ refrescarRepetidos(); return; }
+  const linea = p=>`• ${p.nombre}${p.codigo ? ' (' + p.codigo + ')' : ''}: Bs ${Number(p.precio).toFixed(2)}, stock ${p.stock}`;
+  showConfirm(
+    `Te quedás con:\n${linea(quedar)}\n\nSe eliminan:\n${borrar.map(linea).join('\n')}\n\nEl stock no se suma (queda el de arriba). Las ventas ya hechas se mantienen.`,
+    ()=>unirRepetidos(quedar, borrar),
+    'Sí, unir',
+    { titulo: 'Unir repetidos' }
+  );
+}
+async function unirRepetidos(quedar, borrar){
+  if(repTrabajando) return;
+  repTrabajando = true;
+  try{
+    const productosAntes = products, ventasAntes = sales;
+    const quitar = new Set(borrar);
+    const idsBorrados = new Set(borrar.map(p=>p.id)); idsBorrados.delete(quedar.id);
+    products = products.filter(p=>!quitar.has(p));
+    if(!(await saveProducts())){
+      products = productosAntes;
+      renderAll(); refrescarRepetidos();
+      showToast('No se pudo guardar (revisá tu conexión). No se eliminó nada.');
+      return;
+    }
+    // las ventas viejas de los productos eliminados pasan a apuntar al que se conserva
+    let tocadas = 0;
+    const ventasNuevas = sales.map(v=>idsBorrados.has(v.productId) ? (tocadas++, { ...v, productId: quedar.id }) : v);
+    if(tocadas){
+      sales = ventasNuevas;
+      if(!(await saveSales())) sales = ventasAntes; // el historial queda igual (cada venta guarda el nombre del producto)
+    }
+    for(const p of borrar){
+      if(products.some(x=>x.id === p.id)) continue; // comparte id con el que se conserva: la foto es de ese
+      try{ await removeProductImage(p.id, p.imgShard); }catch(e){ /* la foto queda huérfana, no impide nada */ }
+      delete knownImages[p.id];
+    }
+    renderAll();
+    const quedan = refrescarRepetidos(true);
+    showToast(`Listo: quedó «${quedar.nombre}»` + (quedan ? '' : '. Ya no quedan repetidos.'));
+  }finally{
+    repTrabajando = false;
+  }
+}
+async function ignorarRepetido(gi){
+  const grupo = repGrupos[gi];
+  if(!grupo) return;
+  const lista = (config.repetidosIgnorados || []).concat(claveRepetido(grupo)).slice(-300);
+  await updateConfig({ repetidosIgnorados: lista });
+  refrescarRepetidos();
+  renderRepetidosBanner();
+  showToast('Listo, no te los vuelvo a marcar como repetidos');
+}
+
+// ---------- Ventas: buscador inteligente + carrito ----------
+let cart = []; // { productId, nombre, codigo, cantidad, precio, costo, stockDisponible }
+
+function normalizeText(str){
+  return (str || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function searchProducts(query){
+  const q = normalizeText(query).trim();
+  if(!q) return [...products].sort((a,b)=>a.nombre.localeCompare(b.nombre));
+
+  const words = q.split(/\s+/).filter(Boolean);
+  const compacto = t => normalizeText(t).replace(/[^a-z0-9]/g, ''); // "hb1003" encuentra "HB-1003"
+  const scored = products.map(p=>{
+    const haystack = normalizeText(`${p.nombre} ${p.categoria} ${p.codigo || ''}`);
+    const hayC = compacto(`${p.nombre} ${p.categoria} ${p.codigo || ''}`);
+    const codC = compacto(p.codigo);
+    let score = 0;
+    words.forEach(w=>{
+      const wc = compacto(w);
+      if(haystack.includes(w) || (wc.length >= 2 && hayC.includes(wc))) score += 1;
+      if(normalizeText(p.codigo).startsWith(w) || normalizeText(p.codigo)===w || (wc.length >= 2 && codC.startsWith(wc))) score += 2; // código exacto pesa más
+      if(normalizeText(p.nombre).startsWith(w)) score += 1;
+    });
+    return {p, score};
+  }).filter(x=>x.score > 0);
+
+  scored.sort((a,b)=>b.score - a.score);
+  return scored.map(x=>x.p);
+}
+
+// ---------- Foto grande ----------
+function mostrarImagenLb(){
+  const p = products.find(x=>x.id === lbLista[lbIdx]);
+  if(!p || !p.imagen){ cerrarImagen(); return; }
+  const img = document.getElementById('lbImg');
+  img.src = p.imagen;
+  img.alt = p.nombre;
+  document.getElementById('lbName').textContent = p.nombre;
+  document.getElementById('lbMeta').textContent = [p.codigo, p.categoria || 'General', p.stock <= 0 ? 'sin stock' : p.stock + ' en stock'].filter(Boolean).join(' · ');
+  document.getElementById('lbPrecio').textContent = 'Bs ' + Number(p.precio).toFixed(2);
+  document.getElementById('lbCount').textContent = lbLista.length > 1 ? `${lbIdx + 1} de ${lbLista.length}` : '';
+  document.getElementById('lbPrev').style.display = document.getElementById('lbNext').style.display = lbLista.length > 1 ? '' : 'none';
+  const btn = document.getElementById('lbAgregar');
+  btn.style.display = lbContexto === 'ventas' ? '' : 'none';
+  btn.disabled = p.stock <= 0;
+  btn.textContent = p.stock <= 0 ? 'Sin stock' : '+ Agregar a la venta';
+}
+function verImagen(id, contexto){
+  const ids = (contexto === 'ventas' ? ventaVisibles : (contexto === 'repo' ? restockVisibles : catalogoVisibles)).filter(i=>{ const p = products.find(x=>x.id === i); return p && p.imagen; });
+  lbLista = ids.includes(id) ? ids : [id];
+  lbIdx = lbLista.indexOf(id);
+  lbContexto = contexto;
+  document.getElementById('lightbox').classList.add('active');
+  mostrarImagenLb();
+}
+// La foto del formulario (todavía sin guardar)
+function verImagenFormulario(){
+  const src = document.getElementById('pImagenData').value;
+  if(!src) return;
+  lbLista = []; lbIdx = 0; lbContexto = '';
+  const img = document.getElementById('lbImg');
+  img.src = src;
+  document.getElementById('lbName').textContent = document.getElementById('pNombre').value.trim() || 'Producto nuevo';
+  const precio = parseFloat(document.getElementById('pPrecio').value);
+  document.getElementById('lbMeta').textContent = '';
+  document.getElementById('lbPrecio').textContent = precio > 0 ? 'Bs ' + precio.toFixed(2) : '';
+  document.getElementById('lbCount').textContent = '';
+  document.getElementById('lbPrev').style.display = document.getElementById('lbNext').style.display = 'none';
+  document.getElementById('lbAgregar').style.display = 'none';
+  document.getElementById('lightbox').classList.add('active');
+}
+function navegarImagen(d){
+  if(lbLista.length < 2) return;
+  for(let k=0; k<lbLista.length; k++){
+    lbIdx = (lbIdx + d + lbLista.length) % lbLista.length;
+    const p = products.find(x=>x.id === lbLista[lbIdx]);
+    if(p && p.imagen){ mostrarImagenLb(); return; }
+  }
+  cerrarImagen();
+}
+function cerrarImagen(){
+  document.getElementById('lightbox').classList.remove('active');
+  document.getElementById('lbImg').removeAttribute('src');
+}
+function agregarDesdeImagen(){
+  const id = lbLista[lbIdx];
+  const p = products.find(x=>x.id === id);
+  if(!p || p.stock <= 0) return;
+  addToCart(id);
+  cerrarImagen();
+  showToast(`Agregado a la venta: ${p.nombre}`);
+}
+(function(){
+  const lb = document.getElementById('lightbox');
+  document.addEventListener('keydown', e=>{
+    if(!lb.classList.contains('active')) return;
+    if(e.key === 'Escape') cerrarImagen();
+    else if(e.key === 'ArrowLeft') navegarImagen(-1);
+    else if(e.key === 'ArrowRight') navegarImagen(1);
+  });
+  // deslizar el dedo a izquierda/derecha pasa al producto siguiente/anterior
+  let x0 = null, y0 = null;
+  lb.addEventListener('touchstart', e=>{ const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive:true });
+  lb.addEventListener('touchend', e=>{
+    if(x0 === null) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - x0, dy = t.clientY - y0;
+    x0 = y0 = null;
+    if(Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) navegarImagen(dx < 0 ? 1 : -1);
+  }, { passive:true });
+})();
+
+function mostrarMasResultados(){ ventaMostrar += 30; renderVentaSearch(); }
+
+function renderVentaSearch(){
+  const searchEl = document.getElementById('ventaSearch');
+  if(!searchEl) return; // la vista todavía no está en el DOM
+  const query = searchEl.value;
+  const results = searchProducts(query);
+  const container = document.getElementById('searchResults');
+
+  if(results.length === 0){
+    container.innerHTML = '<div class="empty-state">No encontré productos con esa búsqueda.</div>';
+    return;
+  }
+
+  const visibles = results.slice(0, ventaMostrar); // con cientos de productos, dibujar todos con foto sería lento
+  ventaVisibles = visibles.map(p=>p.id);
+  let html = visibles.map(p=>{
+    const outOfStock = p.stock <= 0;
+    const thumb = p.imagen
+      ? `<img src="${p.imagen}" alt="${escapeHtml(p.nombre)}" loading="lazy" decoding="async">`
+      : `<span class="no-img">S/img</span>`;
+    return `
+      <div class="search-result-row ${outOfStock ? 'out-of-stock' : ''}" onclick="${outOfStock ? '' : `addToCart('${p.id}')`}">
+        <div class="search-result-thumb${p.imagen ? ' zoomable' : ''}" ${p.imagen ? `onclick="event.stopPropagation(); verImagen('${p.id}','ventas')" title="Ver foto grande"` : ''}>${thumb}</div>
+        <div class="search-result-info">
+          <div class="search-result-name">${escapeHtml(p.nombre)}</div>
+          <div class="search-result-meta">${p.codigo ? escapeHtml(p.codigo)+' · ' : ''}${escapeHtml(p.categoria||'General')} · ${outOfStock ? 'sin stock' : p.stock+' en stock'}</div>
+        </div>
+        <div class="search-result-price mono">Bs ${Number(p.precio).toFixed(2)}</div>
+        <div class="search-result-add">${outOfStock ? '—' : '+ Agregar'}</div>
+      </div>
+    `;
+  }).join('');
+  if(results.length > visibles.length){
+    html += `<div class="mostrar-mas"><div class="mm-cuenta">Mostrando ${visibles.length} de ${results.length}${query.trim() ? '' : ' · escribí para buscar más rápido'}</div><button class="btn" onclick="mostrarMasResultados()">Mostrar más</button></div>`;
+  }
+  container.innerHTML = html;
+}
+
+function addToCart(productId){
+  const p = products.find(x=>x.id===productId);
+  if(!p || p.stock <= 0) return;
+
+  const existing = cart.find(c=>c.productId===productId);
+  if(existing){
+    if(existing.cantidad < p.stock) existing.cantidad += 1;
+    else showToast(`Ya alcanzaste el stock disponible (${p.stock})`);
+  }else{
+    cart.push({
+      productId: p.id,
+      nombre: p.nombre,
+      codigo: p.codigo || '',
+      cantidad: 1,
+      precio: p.precio,
+      costo: p.costo,
+      stockDisponible: p.stock
+    });
+  }
+  renderCart();
+}
+function removeFromCart(productId){
+  cart = cart.filter(c=>c.productId!==productId);
+  renderCart();
+}
+function updateCartField(productId, field, value){
+  const item = cart.find(c=>c.productId===productId);
+  if(!item) return;
+  if(field === 'cantidad'){
+    let qty = parseInt(value) || 1;
+    if(qty < 1) qty = 1;
+    if(qty > item.stockDisponible){
+      qty = item.stockDisponible;
+      showToast(`Solo hay ${item.stockDisponible} en stock`);
+    }
+    item.cantidad = qty;
+  }else if(field === 'precio'){
+    item.precio = parseFloat(value) || 0;
+  }
+  renderCart();
+}
+
+function renderCart(){
+  const itemsEl = document.getElementById('cartItems');
+  const emptyEl = document.getElementById('cartEmpty');
+  const summaryEl = document.getElementById('cartSummary');
+
+  if(cart.length === 0){
+    itemsEl.innerHTML = '';
+    emptyEl.style.display = 'block';
+    summaryEl.style.display = 'none';
+    cartPago = null; // el próximo cliente empieza sin método elegido
+    renderPagoToggle();
+    return;
+  }
+  emptyEl.style.display = 'none';
+  summaryEl.style.display = 'block';
+
+  itemsEl.innerHTML = cart.map(c=>`
+    <div class="cart-item">
+      <div>
+        <div class="cart-item-name">${escapeHtml(c.nombre)}</div>
+        <div class="cart-item-meta">${c.codigo ? escapeHtml(c.codigo)+' · ' : ''}stock: ${c.stockDisponible}</div>
+      </div>
+      <input type="number" min="1" max="${c.stockDisponible}" value="${c.cantidad}" onchange="updateCartField('${c.productId}','cantidad',this.value)">
+      <input type="number" step="0.5" value="${c.precio}" onchange="updateCartField('${c.productId}','precio',this.value)">
+      <button class="cart-item-remove" onclick="removeFromCart('${c.productId}')">✕</button>
+    </div>
+  `).join('');
+
+  const totalVenta = cart.reduce((a,c)=>a + c.cantidad*c.precio, 0);
+  const totalCosto = cart.reduce((a,c)=>a + c.cantidad*c.costo, 0);
+  document.getElementById('cartTotalVenta').textContent = `Bs ${totalVenta.toFixed(2)}`;
+  document.getElementById('cartTotalCosto').textContent = `Bs ${totalCosto.toFixed(2)}`;
+  document.getElementById('cartTotalGanancia').textContent = `Bs ${(totalVenta-totalCosto).toFixed(2)}`;
+}
+
+async function registerSale(){
+  if(registrandoVenta) return; // un segundo toque mientras se guarda no registra otra venta
+  registrandoVenta = true;
+  try{ await registrarVentaInterno(); }
+  finally{ registrandoVenta = false; }
+}
+async function registrarVentaInterno(){
+  if(cart.length === 0){ showToast('Agregá al menos un producto'); return; }
+  if(!cartPago){
+    document.getElementById('payToggle').classList.add('need');
+    showToast('Elegí cómo pagó: Efectivo o QR');
+    return;
+  }
+  const pago = cartPago;
+
+  // Traer el stock más reciente antes de confirmar, por si alguien más vendió justo ahora
+  await loadData(true);
+
+  // Revalidar que todo lo del carrito siga disponible
+  for(const item of cart){
+    const p = products.find(x=>x.id===item.productId);
+    if(!p){ showToast(`"${item.nombre}" ya no existe en el catálogo`); return; }
+    if(item.cantidad > p.stock){ showToast(`"${item.nombre}" ya no tiene stock suficiente — quedan ${p.stock}`); renderVentaSearch(); return; }
+  }
+
+  const vendedorEscrito = document.getElementById('ventaVendedor').value.trim();
+  const vendedor = vendedorEscrito ? nombreVendedorCanonico(vendedorEscrito) : 'Sin especificar';
+  const ventaId = cryptoId();
+  const fecha = new Date().toISOString();
+
+  const lineasNuevas = [];
+  const previos = new Map(); // cómo estaba cada producto antes de la venta, por si hay que deshacer
+  cart.forEach(item=>{
+    const p = products.find(x=>x.id===item.productId);
+    if(!previos.has(p.id)) previos.set(p.id, { p, stock: p.stock, nec: p.necesitaReponer });
+    const total = item.cantidad * item.precio;
+    const ganancia = total - (item.cantidad * item.costo);
+    const linea = {
+      id: cryptoId(),
+      ventaId,
+      productId: p.id,
+      productNombre: p.nombre,
+      productCodigo: p.codigo || '',
+      cantidad: item.cantidad,
+      precioUnitario: item.precio,
+      costoUnitario: item.costo,
+      total,
+      ganancia,
+      vendedor,
+      pago,
+      fecha
+    };
+    sales.unshift(linea);
+    lineasNuevas.push(linea);
+    p.stock -= item.cantidad;
+    p.necesitaReponer = true;
+  });
+
+  const totalVenta = cart.reduce((a,c)=>a + c.cantidad*c.precio, 0);
+
+  // Primero se guarda la venta: si no se puede, se deshace todo y el carrito queda como estaba (no se pierde nada)
+  if(!(await saveSales())){
+    const ids = new Set(lineasNuevas.map(l=>l.id));
+    sales = sales.filter(x=>!ids.has(x.id));
+    previos.forEach(v=>{ v.p.stock = v.stock; if(v.nec === undefined) delete v.p.necesitaReponer; else v.p.necesitaReponer = v.nec; });
+    renderProducts(); renderVentaSearch(); renderSales(); renderRestockPanel();
+    showToast('No se pudo registrar la venta (revisá tu conexión). Probá de nuevo: no se perdió nada.');
+    return;
+  }
+  const stockGuardado = await saveProducts();
+  if(!stockGuardado) productosPendientes = true; // la venta ya quedó; el descuento de stock se reintenta solo
+  renderProducts();
+  renderVentaSearch();
+  renderSales();
+  renderVendedores();
+  renderRestockPanel();
+
+  cart = [];
+  renderCart();
+  document.getElementById('ventaSearch').value = '';
+  document.getElementById('ventaVendedor').value = '';
+  showToast(stockGuardado
+    ? `Venta registrada: Bs ${totalVenta.toFixed(2)} — ${vendedor} (${pago === 'qr' ? 'QR' : 'Efectivo'})`
+    : `Venta registrada: Bs ${totalVenta.toFixed(2)}. El stock se actualiza apenas vuelva la conexión.`);
+}
+
+function setPago(m){ cartPago = m; renderPagoToggle(); }
+function renderPagoToggle(){
+  const e = document.getElementById('payEfectivo');
+  const q = document.getElementById('payQr');
+  const box = document.getElementById('payToggle');
+  if(!e || !q || !box) return;
+  e.className = 'pay-btn' + (cartPago === 'efectivo' ? ' sel-efectivo' : '');
+  q.className = 'pay-btn' + (cartPago === 'qr' ? ' sel-qr' : '');
+  box.classList.remove('need');
+}
+
+// Anular una venta: se saca del historial y se devuelven las unidades al stock
+async function deleteSale(id){
+  await loadData(true); // trabajar con datos al día
+  const s = sales.find(x=>x.id === id);
+  if(!s){ showToast('Esa venta ya no existe'); renderSales(); return; }
+  const p = products.find(x=>x.id === s.productId);
+  const mensaje = p
+    ? `¿Anular esta venta? Se devuelven ${s.cantidad} unidad(es) de "${s.productNombre}" al stock (hoy hay ${p.stock}, quedarían ${p.stock + s.cantidad}).`
+    : `¿Anular esta venta? El producto "${s.productNombre}" ya no está en el catálogo, así que no hay stock que devolver.`;
+  showConfirm(mensaje, async ()=>{
+    await loadData(true);
+    const idx = sales.findIndex(x=>x.id === id);
+    if(idx === -1){ showToast('Esa venta ya fue anulada'); renderSales(); return; }
+    const venta = sales[idx];
+    sales.splice(idx, 1);
+    const prod = products.find(x=>x.id === venta.productId);
+    const antesStock = prod ? prod.stock : 0, antesNec = prod ? prod.necesitaReponer : undefined;
+    if(prod){
+      prod.stock += venta.cantidad;
+      // Si no queda ninguna venta de este producto posterior a la última reposición, ya no hay nada que reponer
+      const quedan = sales.some(x=>x.productId === prod.id && (!prod.repuestoEn || x.fecha > prod.repuestoEn));
+      if(!quedan) prod.necesitaReponer = false;
+    }
+    if(!(await saveSales())){
+      sales.splice(idx, 0, venta); // no se pudo guardar: la venta sigue como estaba
+      if(prod){ prod.stock = antesStock; if(antesNec === undefined) delete prod.necesitaReponer; else prod.necesitaReponer = antesNec; }
+      renderProducts(); renderVentaSearch(); renderSales(); renderRestockPanel();
+      showToast('No se pudo anular (revisá tu conexión). Probá de nuevo.');
+      return;
+    }
+    if(prod && !(await saveProducts())) productosPendientes = true;
+    renderProducts();
+    renderVentaSearch();
+    renderSales();
+    renderRestockPanel();
+    showToast(prod ? `Venta anulada. Stock devuelto: ${venta.cantidad}` : 'Venta anulada');
+  }, 'Anular venta');
+}
+
+function pagoChipHtml(pago){
+  if(pago === 'efectivo') return '<span class="pago-chip efectivo">Efectivo</span>';
+  if(pago === 'qr') return '<span class="pago-chip qr">QR</span>';
+  return '<span style="color:var(--steel-dim)">—</span>';
+}
+function setFiltroPago(f){
+  filtroPago = f;
+  ventasVisibles = 50;
+  document.querySelectorAll('#pagoFiltro .chip').forEach(c=>c.classList.toggle('active', c.dataset.f === f));
+  renderSales();
+}
+function mostrarMasVentas(){ ventasVisibles += 50; renderSales(); }
+function renderHoyResumen(){
+  const el = document.getElementById('hoyResumen');
+  if(!el) return;
+  const vs = ventasDelPeriodo('hoy');
+  let html = '';
+  if(vs.length){
+    const suma = f=>vs.filter(f).reduce((a, v)=>a + (Number(v.total) || 0), 0);
+    const total = suma(()=>true);
+    const nVentas = new Set(vs.map(v=>v.ventaId || v.id)).size;
+    html = `<div class="hoy-strip"><span>Hoy: <b>Bs ${total.toFixed(2)}</b> · ${nVentas} venta${nVentas === 1 ? '' : 's'}</span><small>Efectivo Bs ${suma(v=>v.pago === 'efectivo').toFixed(2)} · QR Bs ${suma(v=>v.pago === 'qr').toFixed(2)}</small></div>`;
+  }
+  if(el.dataset.html === html) return;
+  el.dataset.html = html;
+  el.innerHTML = html;
+}
+function renderSales(){
+  renderHoyResumen();
+  const body = document.getElementById('salesBody');
+  const empty = document.getElementById('salesEmpty');
+  const more = document.getElementById('salesMore');
+  body.innerHTML = '';
+  const filtradas = filtroPago === 'todos' ? sales : sales.filter(s=>s.pago === filtroPago);
+  if(filtradas.length === 0){
+    empty.textContent = sales.length === 0 ? 'Todavía no hay ventas registradas.' : 'No hay ventas con ese método de pago.';
+    empty.style.display = 'block';
+    more.style.display = 'none';
+    more.dataset.html = '';
+    return;
+  }
+  empty.style.display = 'none';
+  // Las más nuevas primero. Solo se dibujan las primeras: con miles de ventas la pantalla se pondría pesada.
+  const ordenadas = [...filtradas].sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+  const lista = ordenadas.slice(0, ventasVisibles);
+  const frag = document.createDocumentFragment();
+  lista.forEach(s=>{
+    const tr = document.createElement('tr');
+    const fecha = new Date(s.fecha);
+    const fechaStr = fecha.toLocaleDateString('es-BO') + ' ' + fecha.toLocaleTimeString('es-BO', {hour:'2-digit', minute:'2-digit'});
+    const nombreConCodigo = s.productCodigo ? `${escapeHtml(s.productNombre)} <span style="color:var(--text-dim); font-family:var(--font-mono); font-size:0.72rem;">${escapeHtml(s.productCodigo)}</span>` : escapeHtml(s.productNombre);
+    tr.innerHTML = `
+      <td class="mono">${fechaStr}</td>
+      <td>${nombreConCodigo}</td>
+      <td>${escapeHtml(s.vendedor || '—')}<div style="margin-top:5px;">${pagoChipHtml(s.pago)}</div></td>
+      <td class="num mono">${s.cantidad}</td>
+      <td class="num mono">${s.total.toFixed(2)}</td>
+      <td class="num mono profit-pos">+${s.ganancia.toFixed(2)}</td>
+      <td><button class="btn btn-ghost btn-danger" title="Anular venta" onclick="deleteSale('${s.id}')">✕</button></td>
+    `;
+    frag.appendChild(tr);
+  });
+  body.appendChild(frag);
+  const quedan = ordenadas.length - lista.length;
+  const html = quedan > 0 ? `<button class="btn" onclick="mostrarMasVentas()">Mostrar 50 más (quedan ${quedan})</button>` : '';
+  if(more.dataset.html !== html){ more.dataset.html = html; more.innerHTML = html; } // si no cambió no se toca el botón
+  more.style.display = quedan > 0 ? 'block' : 'none';
+}
+
+// ---------- Resumen ----------
+function limitesPeriodo(p){
+  const hoy = inicioDelDia(new Date());
+  if(p === 'hoy') return { desde: hoy, hasta: null, label: 'Hoy' };
+  if(p === 'ayer'){ const a = new Date(hoy); a.setDate(a.getDate() - 1); return { desde: a, hasta: hoy, label: 'Ayer' }; }
+  if(p === 'semana'){ const d = new Date(hoy); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return { desde: d, hasta: null, label: 'Esta semana' }; } // la semana empieza el lunes
+  if(p === 'mes') return { desde: new Date(hoy.getFullYear(), hoy.getMonth(), 1), hasta: null, label: 'Este mes' };
+  return { desde: null, hasta: null, label: 'Todo' };
+}
+function ventasDelPeriodo(p){
+  const { desde, hasta } = limitesPeriodo(p);
+  if(!desde && !hasta) return sales;
+  return sales.filter(s=>{
+    const t = new Date(s.fecha);
+    if(isNaN(t)) return false;
+    return (!desde || t >= desde) && (!hasta || t < hasta);
+  });
+}
+function setPeriodo(p){ periodoResumen = p; renderSummary(); }
+
+function renderAjustes(forzar){
+  const el = document.getElementById('diasAlerta');
+  if(!el) return;
+  if(forzar || document.activeElement !== el) el.value = config.diasAlerta;
+}
+async function onDiasAlertaChange(v){
+  const n = parseInt(v);
+  if(!(n >= 1 && n <= 365)){ showToast('Poné un número de días entre 1 y 365'); renderAjustes(true); return; }
+  await updateConfig({ diasAlerta: n });
+  renderProducts();
+  renderSummary();
+  showToast(`Aviso desde los ${n} días sin venderse`);
+}
+
+function renderSummary(){
+  const per = limitesPeriodo(periodoResumen);
+  const vs = ventasDelPeriodo(periodoResumen);
+  document.querySelectorAll('#periodoChips .chip').forEach(c=>c.classList.toggle('active', c.dataset.p === periodoResumen));
+
+  const totalRevenue = vs.reduce((a,s)=>a+s.total,0);
+  const totalProfit = vs.reduce((a,s)=>a+s.ganancia,0);
+  const totalUnits = vs.reduce((a,s)=>a+s.cantidad,0);
+  const totalStockValue = products.reduce((a,p)=>a+(p.precio*p.stock),0);
+  const totalStockCosto = products.reduce((a,p)=>a+((p.costo||0)*Math.max(0, p.stock)),0);
+
+  document.getElementById('summaryStats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Ingresos · ${per.label}</div><div class="stat-value">Bs ${totalRevenue.toFixed(2)}</div></div>
+    <div class="stat-card"><div class="stat-label">Ganancia · ${per.label}</div><div class="stat-value">Bs ${totalProfit.toFixed(2)}</div></div>
+    <div class="stat-card"><div class="stat-label">Unidades vendidas</div><div class="stat-value">${totalUnits}</div><div class="stat-sub">${textoVentas(contarVentas(vs))}</div></div>
+    <div class="stat-card"><div class="stat-label">Valor en stock</div><div class="stat-value">Bs ${totalStockValue.toFixed(2)}</div><div class="stat-sub">A costo: Bs ${totalStockCosto.toFixed(2)}</div></div>
+  `;
+
+  // Cuánto entró por cada método de pago (para cuadrar el QR con el banco)
+  const ef = vs.filter(s=>s.pago === 'efectivo');
+  const qr = vs.filter(s=>s.pago === 'qr');
+  const sin = vs.filter(s=>s.pago !== 'efectivo' && s.pago !== 'qr');
+  const tarjetaPago = (titulo, arr)=>`
+    <div class="stat-card"><div class="stat-label">${titulo} · ${per.label}</div><div class="stat-value">Bs ${arr.reduce((a,s)=>a+s.total,0).toFixed(2)}</div><div class="stat-sub">${textoVentas(contarVentas(arr))}</div></div>`;
+  document.getElementById('pagoStats').innerHTML =
+    tarjetaPago('Cobrado en efectivo', ef) +
+    tarjetaPago('Cobrado por QR', qr) +
+    (sin.length ? tarjetaPago('Sin método registrado', sin) : '');
+
+  const byProduct = {};
+  vs.forEach(s=>{
+    byProduct[s.productNombre] = (byProduct[s.productNombre]||0) + s.cantidad;
+  });
+  const ranked = Object.entries(byProduct).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const topEl = document.getElementById('topProducts');
+  topEl.innerHTML = ranked.length ? ranked.map(([name,qty],i)=>`
+    <div class="top-row"><span class="top-rank">${i+1}</span><span class="top-name">${escapeHtml(name)}</span><span class="top-qty">${qty} und.</span></div>
+  `).join('') : `<div class="empty-state">${periodoResumen === 'todo' ? 'Sin ventas todavía' : 'Sin ventas en este periodo'}</div>`;
+
+  const masFila = n => `<div class="empty-state" style="padding:10px;">y ${n} más</div>`; // con cientos de productos las listas se cortan
+  const low = products.filter(p=>p.stock<=3).sort((a,b)=>a.stock-b.stock);
+  const lowEl = document.getElementById('lowStock');
+  lowEl.innerHTML = low.length ? low.slice(0, 12).map(p=>`
+    <div class="top-row"><span class="top-rank" style="color:var(--danger)">!</span><span class="top-name">${escapeHtml(p.nombre)}</span><span class="top-qty">${p.stock} und.</span></div>
+  `).join('') + (low.length > 12 ? masFila(low.length - 12) : '') : '<div class="empty-state">Todo el stock está bien</div>';
+
+  // Ventas por vendedor en el periodo elegido
+  const porV = new Map();
+  vs.forEach(s=>{
+    const nombre = (s.vendedor || 'Sin especificar').trim().replace(/\s+/g, ' ');
+    const k = claveVendedor(nombre);
+    if(!porV.has(k)) porV.set(k, { nombre, total: 0, ids: new Set() });
+    const o = porV.get(k);
+    o.total += s.total;
+    o.ids.add(s.ventaId || s.id);
+  });
+  const vend = [...porV.values()].sort((a,b)=>b.total - a.total);
+  document.getElementById('porVendedor').innerHTML = vend.length ? vend.map((o,i)=>`
+    <div class="top-row"><span class="top-rank">${i+1}</span><span class="top-name">${escapeHtml(o.nombre)}</span><span class="top-qty">Bs ${o.total.toFixed(2)} · ${textoVentas(o.ids.size)}</span></div>
+  `).join('') : `<div class="empty-state">${periodoResumen === 'todo' ? 'Sin ventas todavía' : 'Sin ventas en este periodo'}</div>`;
+
+  // Productos que llevan tiempo sin venderse (no depende del periodo elegido)
+  const ultimaMap = mapaUltimaVenta();
+  const estancados = products
+    .map(p=>({ p, r: estadoRotacion(p, ultimaMap) }))
+    .filter(x=>x.r && x.r.alerta)
+    .sort((a,b)=>b.r.dias - a.r.dias);
+  document.getElementById('sinVentaTitulo').textContent = `Sin venderse hace ${config.diasAlerta} días o más`;
+  document.getElementById('sinVenta').innerHTML = estancados.length ? estancados.slice(0, 15).map(({p, r})=>`
+    <div class="top-row"><span class="top-rank" style="color:var(--danger)">!</span><span class="top-name">${escapeHtml(p.nombre)}</span><span class="top-qty">${r.dias} días</span></div>
+  `).join('') + (estancados.length > 15 ? masFila(estancados.length - 15) : '') : `<div class="empty-state">Ningún producto lleva ${config.diasAlerta} días o más sin venderse</div>`;
+
+  document.getElementById('btnExportar').textContent = `Descargar ventas: ${per.label}`;
+  renderAjustes();
+  renderBackupInfo();
+  renderUso();
+}
+
+function renderAll(){
+  renderProducts();
+  renderVentaSearch();
+  renderCart();
+  renderSales();
+  renderSummary();
+  renderVendedores();
+  renderCategorias();
+  renderRestockPanel();
+  renderBackupBanner();
+}
+
+// ---------- Exportar a Excel ----------
+function csvTexto(v){
+  let t = String(v ?? '');
+  if(/^[=+\-@\t\r]/.test(t)) t = "'" + t; // evita que Excel lo tome como una fórmula
+  return '"' + t.replace(/"/g, '""') + '"';
+}
+function csvNum(n){ return (Number(n) || 0).toFixed(2).replace('.', ','); } // coma decimal, como en Excel en español
+function exportVentasCsv(){
+  const per = limitesPeriodo(periodoResumen);
+  const vs = ventasDelPeriodo(periodoResumen).slice().sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
+  if(vs.length === 0){ showToast('No hay ventas en este periodo para exportar'); return; }
+  const p2 = n=>String(n).padStart(2, '0');
+  const pagoTxt = x => x === 'efectivo' ? 'Efectivo' : (x === 'qr' ? 'QR' : 'Sin dato');
+  const SEP = ';';
+  const filas = [['Fecha','Hora','Producto','Código','Cantidad','Precio unitario (Bs)','Total (Bs)','Ganancia (Bs)','Vendedor','Pago'].map(csvTexto).join(SEP)];
+  vs.forEach(s=>{
+    const d = new Date(s.fecha);
+    filas.push([
+      csvTexto(`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`),
+      csvTexto(`${p2(d.getHours())}:${p2(d.getMinutes())}`),
+      csvTexto(s.productNombre), csvTexto(s.productCodigo || ''),
+      s.cantidad, csvNum(s.precioUnitario), csvNum(s.total), csvNum(s.ganancia),
+      csvTexto(s.vendedor || ''), csvTexto(pagoTxt(s.pago))
+    ].join(SEP));
+  });
+  const suma = arr => arr.reduce((a,s)=>a + s.total, 0);
+  const filaTotal = (titulo, valor) => ['""','""', csvTexto(titulo), '""','""','""', csvNum(valor), '""','""','""'].join(SEP);
+  filas.push('');
+  filas.push(filaTotal('TOTAL VENDIDO', suma(vs)));
+  filas.push(filaTotal('Cobrado en efectivo', suma(vs.filter(s=>s.pago === 'efectivo'))));
+  filas.push(filaTotal('Cobrado por QR', suma(vs.filter(s=>s.pago === 'qr'))));
+  const sinPago = vs.filter(s=>s.pago !== 'efectivo' && s.pago !== 'qr');
+  if(sinPago.length) filas.push(filaTotal('Sin método registrado', suma(sinPago)));
+
+  const blob = new Blob(['﻿' + filas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const d = new Date();
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ventas-${periodoResumen}-${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 10000);
+  showToast(`Exportadas ${vs.length} ventas (${per.label})`);
+}
+
+// ---------- Aviso de respaldo ----------
+function renderBackupBanner(){
+  const el = document.getElementById('backupBanner');
+  if(!el) return;
+  const d = config.ultimoRespaldo ? diasDesde(config.ultimoRespaldo) : null;
+  let html = '';
+  if(d === null || d >= RESPALDO_AVISO_DIAS){
+    const msg = d === null ? 'Todavía no hay ningún respaldo registrado.' : `Hace ${d} días que no guardás un respaldo.`;
+    html = `<div class="backup-banner"><span>${msg} Guardá uno para no perder tus datos.</span><button class="btn btn-primary" onclick="exportBackup()">Guardar respaldo</button></div>`;
+  }
+  const uso = bytesVentas() / LIMITE_BYTES;
+  if(uso >= 0.8){
+    html += `<div class="backup-banner"><span>Las ventas ya usan el ${Math.round(uso * 100)}% del espacio disponible. Conviene archivar las más viejas antes de que se llene (pedile a Claude esa mejora).</span></div>`;
+  }
+  if(el.dataset.html === html) return; // si no cambió, no se toca (así no se pierde un toque al botón)
+  el.dataset.html = html;
+  el.innerHTML = html;
+}
+function renderBackupInfo(){
+  const el = document.getElementById('backupInfo');
+  if(!el) return;
+  const d = config.ultimoRespaldo ? diasDesde(config.ultimoRespaldo) : null;
+  if(d === null){
+    el.textContent = 'Último respaldo: todavía no se registró ninguno';
+    el.style.color = 'var(--danger)';
+    return;
+  }
+  el.textContent = `Último respaldo: ${haceTexto(d)} (${new Date(config.ultimoRespaldo).toLocaleDateString('es-BO')})`;
+  el.style.color = d >= RESPALDO_AVISO_DIAS ? 'var(--danger)' : 'var(--text-dim)';
+}
+
+// ---------- Respaldo y restauración ----------
+// El respaldo se hace en pasos y se comprueba antes de entregarlo: nunca sale un archivo a medias sin avisar.
+function nombreArchivoRespaldo(){
+  const d = new Date();
+  const pad = n=>String(n).padStart(2,'0');
+  return `respaldo-catalogo-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`;
+}
+function formatoMB(bytes){ return (bytes / 1024 / 1024).toFixed(1) + ' MB'; }
+
+async function exportBackup(sinFotosOk){
+  if(exportando || restoring) return;
+  exportando = true;
+  let abrioConfirm = false;
+  try{
+    mostrarProgreso('Guardando respaldo', 'Juntando productos y fotos…', 0.05);
+    await pausaPantalla();
+    await syncProductImages(false); // trae las fotos que falten y mueve las del formato viejo
+
+    // Relee desde el almacenamiento los bloques que todavía tienen fotos que no tenemos
+    const ilegibles = new Set();
+    const bloques = [...new Set(products.filter(p=>p.imgShard != null && !p.imagen).map(p=>p.imgShard))];
+    for(let i=0; i<bloques.length; i++){
+      mostrarProgreso('Guardando respaldo', `Leyendo fotos (${i+1} de ${bloques.length})…`, 0.1 + 0.5 * (i / bloques.length));
+      await pausaPantalla();
+      const sh = await loadImageShard(bloques[i], true);
+      if(sh === null){ ilegibles.add(bloques[i]); continue; }
+      products.forEach(p=>{
+        if(p.imgShard === bloques[i] && !p.imagen && sh[p.id]){ p.imagen = sh[p.id]; knownImages[p.id] = p.imagen; }
+      });
+    }
+    const sinLeer = products.filter(p=>p.imgShard != null && !p.imagen && ilegibles.has(p.imgShard));
+    if(sinLeer.length && sinFotosOk !== true){
+      ocultarProgreso();
+      abrioConfirm = true;
+      showConfirm(
+        `No pude leer las fotos de ${sinLeer.length} producto${sinLeer.length === 1 ? '' : 's'} (puede ser la conexión). Si guardás igual, el respaldo quedará SIN esas fotos. Lo mejor es cancelar y probar de nuevo en un momento. ¿Guardar igual?`,
+        ()=>exportBackup(true),
+        'Guardar igual',
+        { titulo: 'Faltan fotos' }
+      );
+      return;
+    }
+
+    mostrarProgreso('Guardando respaldo', 'Armando el archivo…', 0.7);
+    await pausaPantalla();
+    const fotos = products.filter(p=>p.imagen).length;
+    const data = {
+      tipo: 'respaldo-catalogo',
+      version: 1,
+      appVersion: VERSION,
+      fecha: new Date().toISOString(),
+      conteo: { productos: products.length, ventas: sales.length, fotos },
+      productos: products.map(p=>{ const {imgShard, ...rest} = p; return rest; }),
+      ventas: sales,
+      ajustes: { diasAlerta: config.diasAlerta }
+    };
+    const texto = JSON.stringify(data);
+
+    // Comprobación: se vuelve a leer el texto y se cuentan productos, ventas y fotos
+    mostrarProgreso('Guardando respaldo', 'Comprobando que el archivo esté completo…', 0.82);
+    await pausaPantalla();
+    const chequeo = JSON.parse(texto);
+    if(chequeo.productos.length !== products.length || chequeo.ventas.length !== sales.length ||
+       chequeo.productos.filter(p=>p.imagen).length !== fotos){
+      throw new Error('el archivo no salió completo');
+    }
+
+    const blob = new Blob([texto], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nombreArchivoRespaldo();
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 60000);
+    await updateConfig({ ultimoRespaldo: new Date().toISOString() });
+    renderBackupBanner();
+    renderBackupInfo();
+    ocultarProgreso();
+    let msg = `Respaldo listo (${formatoMB(blob.size)}): ${products.length} productos, ${sales.length} ventas y ${fotos} fotos.\n\nEl archivo se descargó en tu celular. Guardalo bien: es lo que vas a usar para restaurar todo en la versión nueva.`;
+    if(sinLeer.length) msg += `\n\nOJO: este respaldo NO incluye las fotos de ${sinLeer.length} producto${sinLeer.length === 1 ? '' : 's'}. Cuando tengas buena conexión, guardá otro.`;
+    mostrarAviso(msg, 'Respaldo guardado');
+  }catch(e){
+    ocultarProgreso();
+    mostrarAviso(`No se pudo crear el respaldo (${(e && e.message) || 'error desconocido'}). No se descargó nada. Probá de nuevo; si sigue fallando, avisame.`, 'No se pudo guardar');
+  }finally{
+    exportando = false;
+    if(!abrioConfirm) ocultarProgreso();
+  }
+}
+
+// ----- Lectura tolerante: acepta respaldos de cualquier versión de la app y arregla o descarta lo dañado -----
+const IMG_OK = /^data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+\/=]+$/;
+const ID_OK = /^[A-Za-z0-9_-]{1,64}$/;
+function numOr(v, def){
+  let n = NaN;
+  if(typeof v === 'number') n = v;
+  else if(typeof v === 'string' && v.trim() !== '') n = parseFloat(v.replace(',', '.'));
+  return Number.isFinite(n) ? n : def;
+}
+function textoOr(v, def){
+  if(typeof v === 'string') return v;
+  if(typeof v === 'number' && Number.isFinite(v)) return String(v);
+  return def;
+}
+function generarId(usados){ let id; do{ id = cryptoId(); }while(usados.has(id)); return id; }
+function fechaValida(v){ return typeof v === 'string' && v !== '' && !isNaN(new Date(v)); }
+
+function normalizarRespaldo(d){
+  if(!d || typeof d !== 'object' || Array.isArray(d)) return { ok:false, motivo:'Ese archivo no tiene el formato de un respaldo.' };
+  if(d.tipo !== undefined && d.tipo !== 'respaldo-catalogo') return { ok:false, motivo:'Ese archivo no es un respaldo de este catálogo.' };
+  if(!Array.isArray(d.productos)) return { ok:false, motivo:'Ese archivo no trae la lista de productos, así que no parece un respaldo del catálogo.' };
+
+  const fechaResp = fechaValida(d.fecha) ? d.fecha : null;
+  const ahora = fechaResp || new Date().toISOString(); // un producto sin fecha de alta cuenta desde la fecha del respaldo
+  let omitidosProductos = 0, omitidasVentas = 0, reparados = 0, fotosDescartadas = 0, repetidos = 0;
+
+  const usados = new Set();
+  const idMap = {};
+  const productos = [];
+  const indicePorId = {};
+  const copiasVistas = {};
+  for(const raw of d.productos){
+    if(!raw || typeof raw !== 'object' || Array.isArray(raw)){ omitidosProductos++; continue; }
+    const original = (typeof raw.id === 'string' || typeof raw.id === 'number') ? String(raw.id) : '';
+    let id = original;
+    let repetidoIdx = -1; // el archivo trae este mismo producto (mismo id) más de una vez
+    if(!ID_OK.test(id)){
+      id = generarId(usados);
+      if(original) idMap[original] = id;
+      reparados++;
+    }else if(usados.has(id)){
+      repetidoIdx = indicePorId[id];
+    }
+    if(repetidoIdx < 0) usados.add(id);
+
+    const p = { ...raw };
+    delete p.imgShard; // los bloques de fotos se rearman al restaurar
+    p.id = id;
+    const codigo = textoOr(raw.codigo, '').trim();
+    let nombre = textoOr(raw.nombre, '').trim();
+    if(!nombre){ nombre = codigo || 'Producto sin nombre'; reparados++; }
+    p.nombre = nombre;
+    p.codigo = codigo;
+    p.categoria = textoOr(raw.categoria, '');
+    p.precio = Math.max(0, numOr(raw.precio, 0));
+    p.costo = Math.max(0, numOr(raw.costo, 0));
+    p.stock = Math.max(0, Math.round(numOr(raw.stock, 0)));
+    if(typeof raw.imagen === 'string' && raw.imagen !== ''){
+      if(IMG_OK.test(raw.imagen)) p.imagen = raw.imagen;
+      else{ p.imagen = ''; fotosDescartadas++; }
+    }else p.imagen = '';
+    if(raw.necesitaReponer === true) p.necesitaReponer = true; else delete p.necesitaReponer;
+    if(!fechaValida(raw.repuestoEn)) delete p.repuestoEn;
+    p.creadoEn = fechaValida(raw.creadoEn) ? raw.creadoEn : ahora;
+    if(repetidoIdx >= 0){
+      // Un mismo producto no se restaura dos veces: queda uno solo (el último del archivo, salvo que el anterior tenga foto y este no)
+      repetidos++;
+      const previo = productos[repetidoIdx];
+      if(!(previo.imagen && !p.imagen)) productos[repetidoIdx] = p;
+      continue;
+    }
+    // Copia exacta con otro id (mismo nombre, código, precios, stock y fecha de alta): tampoco se duplica
+    if(fechaValida(raw.creadoEn)){
+      const huella = [p.nombre, p.codigo, p.categoria, p.precio, p.costo, p.stock, raw.creadoEn].join('\u0001');
+      if(copiasVistas[huella] !== undefined){
+        repetidos++;
+        const previo = productos[copiasVistas[huella]];
+        if(original && original !== previo.id) idMap[original] = previo.id;
+        if(!previo.imagen && p.imagen) previo.imagen = p.imagen;
+        continue;
+      }
+      copiasVistas[huella] = productos.length;
+    }
+    indicePorId[id] = productos.length;
+    productos.push(p);
+  }
+
+  const ventas = [];
+  const usadasV = new Set();
+  const listaVentas = Array.isArray(d.ventas) ? d.ventas : [];
+  for(const raw of listaVentas){
+    if(!raw || typeof raw !== 'object' || Array.isArray(raw)){ omitidasVentas++; continue; }
+    const cantidad = numOr(raw.cantidad, NaN);
+    const precioU = numOr(raw.precioUnitario, NaN);
+    let total = numOr(raw.total, NaN);
+    if(!Number.isFinite(total) && Number.isFinite(precioU) && cantidad > 0) total = precioU * cantidad;
+    const fecha = fechaValida(raw.fecha) ? raw.fecha : fechaResp;
+    if(!(cantidad > 0) || !Number.isFinite(total) || total < 0 || !fecha){ omitidasVentas++; continue; }
+
+    const v = { ...raw };
+    let id = textoOr(raw.id, '');
+    if(!ID_OK.test(id) || usadasV.has(id)){ id = generarId(usadasV); reparados++; }
+    usadasV.add(id);
+    v.id = id;
+    const ventaId = textoOr(raw.ventaId, '');
+    if(ID_OK.test(ventaId)) v.ventaId = ventaId; else delete v.ventaId;
+    const pid = (typeof raw.productId === 'string' || typeof raw.productId === 'number') ? String(raw.productId) : '';
+    if(pid) v.productId = idMap[pid] || pid; else delete v.productId;
+    v.productNombre = textoOr(raw.productNombre, '(producto)');
+    v.productCodigo = textoOr(raw.productCodigo, '');
+    v.cantidad = cantidad;
+    v.precioUnitario = Number.isFinite(precioU) ? precioU : total / cantidad;
+    const costoU = numOr(raw.costoUnitario, 0);
+    v.costoUnitario = costoU;
+    v.total = total;
+    v.ganancia = numOr(raw.ganancia, total - costoU * cantidad);
+    const vend = textoOr(raw.vendedor, '').trim();
+    v.vendedor = vend || 'Sin especificar';
+    v.fecha = fecha;
+    if(raw.pago !== 'efectivo' && raw.pago !== 'qr') delete v.pago; // solo se aceptan los dos métodos conocidos
+    ventas.push(v);
+  }
+
+  let diasAlerta = null;
+  if(d.ajustes && typeof d.ajustes === 'object'){
+    const n = parseInt(d.ajustes.diasAlerta);
+    if(n >= 1 && n <= 365) diasAlerta = n;
+  }
+  const c = (d.conteo && typeof d.conteo === 'object') ? d.conteo : null;
+  return {
+    ok: true,
+    productos, ventas, diasAlerta,
+    fecha: fechaResp,
+    appVersion: textoOr(d.appVersion, ''),
+    versionArchivo: Number(d.version) || 1,
+    fotos: productos.filter(p=>p.imagen).length,
+    fotosEsperadas: (c && Number.isFinite(c.fotos)) ? c.fotos : null,
+    omitidosProductos, omitidasVentas, reparados, fotosDescartadas, repetidos
+  };
+}
+
+function onRestoreFileChosen(ev){
+  const input = ev.target;
+  const file = input.files && input.files[0];
+  if(!file) return;
+  mostrarProgreso('Leyendo respaldo', 'Abriendo el archivo…', 0.15);
+  const reader = new FileReader();
+  reader.onload = async ()=>{
+    input.value = ''; // permite elegir el mismo archivo otra vez
+    try{
+      await pausaPantalla();
+      const texto = String(reader.result || '').replace(/^﻿/, '');
+      let data;
+      try{ data = JSON.parse(texto); }
+      catch(e){
+        ocultarProgreso();
+        mostrarAviso('Ese archivo no se pudo leer como respaldo (no es un .json válido o está cortado). Elegí el archivo que descargaste con "Guardar respaldo".', 'Archivo no válido');
+        return;
+      }
+      const norm = normalizarRespaldo(data);
+      ocultarProgreso();
+      if(!norm.ok){ mostrarAviso(norm.motivo, 'Archivo no válido'); return; }
+      const fechaTxt = norm.fecha ? new Date(norm.fecha).toLocaleDateString('es-BO') : 'fecha desconocida';
+      const ver = norm.appVersion ? `versión ${norm.appVersion}` : 'versión anterior';
+      let extra = '';
+      if(norm.omitidosProductos || norm.omitidasVentas){
+        extra += `\n\nOJO: en el archivo hay ${norm.omitidosProductos} producto(s) y ${norm.omitidasVentas} venta(s) dañados que se van a omitir.`;
+      }
+      if(norm.reparados) extra += `\n\nSe van a completar ${norm.reparados} dato(s) que faltaban en el archivo.`;
+      if(norm.repetidos) extra += `\n\nEl archivo trae ${norm.repetidos} producto(s) repetido(s): se restaura uno solo de cada uno.`;
+      showConfirm(
+        `Vas a restaurar el respaldo del ${fechaTxt} (${ver}): ${norm.productos.length} productos, ${norm.ventas.length} ventas y ${norm.fotos} fotos.\n\nEsto REEMPLAZA todo lo que hay ahora (hoy hay ${products.length} productos y ${sales.length} ventas): no se suma, queda solo lo del respaldo.${extra}\n\n¿Continuar?`,
+        ()=>restoreBackup(norm),
+        'Restaurar',
+        { titulo: 'Restaurar respaldo' }
+      );
+    }catch(e){
+      ocultarProgreso();
+      mostrarAviso('No se pudo leer el archivo. Probá de nuevo.', 'Archivo no válido');
+    }
+  };
+  reader.onerror = ()=>{ input.value = ''; ocultarProgreso(); mostrarAviso('No se pudo abrir el archivo. Probá de nuevo.', 'Archivo no válido'); };
+  reader.readAsText(file);
+}
+
+// Comprueba que un bloque guardado tenga exactamente las fotos esperadas
+async function bloqueCoincide(idx, esperado){
+  const r = await leerClave('imagenes_'+idx, true);
+  if(!r.ok || !r.value) return false;
+  try{
+    const items = JSON.parse(r.value).items || {};
+    const ids = Object.keys(esperado);
+    if(Object.keys(items).length !== ids.length) return false;
+    return ids.every(id=>typeof items[id] === 'string' && items[id].length === esperado[id].length);
+  }catch(e){ return false; }
+}
+
+async function restoreBackup(norm){
+  if(restoring || exportando) return;
+  restoring = true;
+  clearTimeout(stockTimer); stockDelta = {}; stockVuelo = {};
+  const productosAntes = products, ventasAntes = sales;
+  let fallo = null;
+  try{
+    mostrarProgreso('Restaurando respaldo', 'Preparando…', 0.02);
+    await pausaPantalla();
+
+    // Nuestra versión tiene que quedar por encima de la guardada, para que los otros celulares la adopten
+    const rp = await leerClave('productos', true);
+    productsRev = rp.ok ? Math.max(productsRev, parseVersioned(rp.value).rev) : productsRev + 1000;
+    const rs = await leerClave('ventas', true);
+    salesRev = rs.ok ? Math.max(salesRev, parseVersioned(rs.value).rev) : salesRev + 1000;
+    await loadShardMeta();
+    const bloquesAntes = imgShardCount;
+
+    // Todo se arma primero en memoria: así se escribe cada bloque de fotos una sola vez
+    const plan = planificarBloques(norm.productos.filter(p=>p.imagen).map(p=>({ id:p.id, dataUrl:p.imagen })));
+    const nBloques = plan.bloques.length;
+    const nuevos = norm.productos.map(p=>{
+      const q = { ...p };
+      if(plan.asigna[p.id] !== undefined) q.imgShard = plan.asigna[p.id]; else q.imagen = '';
+      return q;
+    });
+    let fotosFallidas = plan.rechazadas.length;
+
+    // 1) Productos y ventas. Si falla acá, no se tocó ninguna foto y todo queda como estaba.
+    mostrarProgreso('Restaurando respaldo', 'Guardando productos…', 0.06);
+    await pausaPantalla();
+    products = nuevos; sales = ventasAntes;
+    if(!(await saveProducts())){ products = productosAntes; throw new Error('no se pudieron guardar los productos'); }
+    mostrarProgreso('Restaurando respaldo', 'Guardando ventas…', 0.10);
+    await pausaPantalla();
+    sales = norm.ventas;
+    if(!(await saveSales())){ sales = ventasAntes; throw new Error('no se pudieron guardar las ventas'); }
+
+    // 2) Fotos: cada bloque se escribe una vez. Mientras tanto la cuenta de bloques cubre también los viejos.
+    imageShards = {}; knownImages = {}; shardRetryAt = {}; falloLectura = {};
+    imgShardCount = Math.max(bloquesAntes, nBloques);
+    if(imgShardCount > 0) await saveShardMeta();
+    for(let i=0; i<nBloques; i++){
+      mostrarProgreso('Restaurando respaldo', `Guardando fotos (${i+1} de ${nBloques})…`, 0.12 + 0.55 * (i / nBloques));
+      await pausaPantalla();
+      await guardarClave('imagenes_'+i, JSON.stringify({items: plan.bloques[i].items}));
+    }
+
+    // 3) Comprobación: se vuelve a leer cada bloque y se cuentan las fotos
+    for(let i=0; i<nBloques; i++){
+      mostrarProgreso('Restaurando respaldo', `Comprobando fotos (${i+1} de ${nBloques})…`, 0.68 + 0.22 * (i / nBloques));
+      await pausaPantalla();
+      const items = plan.bloques[i].items;
+      let bien = await bloqueCoincide(i, items);
+      if(!bien){
+        try{ await guardarClave('imagenes_'+i, JSON.stringify({items})); }catch(e){}
+        bien = await bloqueCoincide(i, items);
+      }
+      if(bien){
+        imageShards[i] = items;
+        Object.keys(items).forEach(id=>{ knownImages[id] = items[id]; });
+      }else{
+        fotosFallidas += Object.keys(items).length;
+      }
+    }
+
+    // 4) Limpieza de bloques viejos que sobren y ajustes
+    mostrarProgreso('Restaurando respaldo', 'Terminando…', 0.92);
+    await pausaPantalla();
+    for(let idx=nBloques; idx<bloquesAntes; idx++){
+      try{ await guardarClave('imagenes_'+idx, JSON.stringify({items:{}})); }catch(e){ /* solo ocupa espacio, no afecta */ }
+    }
+    imgShardCount = nBloques;
+    try{ await saveShardMeta(); }catch(e){ /* una cuenta de más no hace daño */ }
+    const cambios = {};
+    if(norm.diasAlerta) cambios.diasAlerta = norm.diasAlerta;
+    if(norm.fecha) cambios.ultimoRespaldo = norm.fecha; // estos datos son justo los de ese respaldo
+    if(Object.keys(cambios).length) await updateConfig(cambios);
+
+    cart = []; cartPago = null; ventasVisibles = 50; catalogoMostrar = 40; ventaMostrar = 30;
+    renderAll();
+    renderAjustes();
+    renderBackupInfo();
+    document.getElementById('footStatus').textContent = products.length + ' productos · ' + sales.length + ' ventas';
+
+    ocultarProgreso();
+    const fotosOk = products.filter(p=>p.imagen).length - fotosFallidas;
+    let msg = `Listo. Se restauraron ${products.length} productos, ${sales.length} ventas y ${Math.max(0, fotosOk)} fotos.`;
+    if(norm.omitidosProductos || norm.omitidasVentas) msg += `\n\nSe omitieron ${norm.omitidosProductos} producto(s) y ${norm.omitidasVentas} venta(s) que venían dañados en el archivo.`;
+    if(norm.reparados) msg += `\n\nSe completaron ${norm.reparados} dato(s) que faltaban en el archivo.`;
+    if(norm.repetidos) msg += `\n\nEl archivo traía ${norm.repetidos} producto(s) repetido(s) y se restauró uno solo de cada uno.`;
+    const gruposRep = buscarRepetidos().length;
+    if(gruposRep) msg += `\n\nOJO: hay ${gruposRep} grupo(s) de productos que parecen repetidos (mismo nombre o código). Revisalos en el Catálogo con "Revisar repetidos".`;
+    if(norm.fotosDescartadas) msg += `\n\n${norm.fotosDescartadas} foto(s) del archivo estaban dañadas y no se restauraron.`;
+    if(norm.fotosEsperadas !== null && norm.fotosEsperadas > norm.fotos + norm.fotosDescartadas) msg += `\n\nOJO: el archivo debía traer ${norm.fotosEsperadas} fotos pero solo trae ${norm.fotos}.`;
+    if(fotosFallidas) msg += `\n\nOJO: ${fotosFallidas} foto(s) no se pudieron guardar. Tocá "Restaurar respaldo" otra vez con el mismo archivo para completarlas.`;
+    mostrarAviso(msg, fotosFallidas ? 'Restauración con avisos' : 'Restauración completa');
+  }catch(e){
+    fallo = e;
+  }finally{
+    restoring = false;
+  }
+  if(fallo){
+    ocultarProgreso();
+    mostrarAviso(`La restauración no terminó (${(fallo && fallo.message) || 'error desconocido'}). No pasa nada: tu archivo de respaldo sigue intacto. Revisá la conexión y volvé a tocar "Restaurar respaldo" con el mismo archivo.`, 'No terminó');
+    loadData(false).catch(()=>{}); // vuelve a mostrar lo que realmente hay guardado
+  }
+}
+
+// ---------- Toast ----------
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+document.querySelectorAll('.app-version').forEach(e=>{ e.textContent = VERSION; });
+loadData(false);
+</script>
+</body>
+</html>
