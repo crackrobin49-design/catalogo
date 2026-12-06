@@ -635,6 +635,39 @@
     font-family:var(--font-mono);
   }
   .toast.show{ opacity:1; transform:none; }
+  .toast{ white-space:pre-line; max-width:min(440px, calc(100vw - 40px)); line-height:1.5; }
+
+  /* Historial de ventas: una tarjeta por venta, agrupadas por día */
+  .hist-resumen{ background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin-bottom:14px; font-size:0.84rem; line-height:1.55; }
+  .hist-resumen b{ font-family:var(--font-mono); color:var(--copper); }
+  .dia-head{ margin:22px 0 10px; padding:11px 14px; background:var(--surface2); border:1px solid var(--line); border-radius:8px; }
+  .dia-head:first-child{ margin-top:0; }
+  .dh-top{ display:flex; justify-content:space-between; align-items:baseline; gap:4px 10px; flex-wrap:wrap; margin-bottom:8px; }
+  .dh-top b{ font-size:0.95rem; text-transform:capitalize; }
+  .dh-top span, .dh-sub{ font-family:var(--font-mono); font-size:0.72rem; color:var(--text-dim); }
+  .dh-sub{ margin-top:8px; }
+  .venta-card{ background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:10px 14px 4px; margin-bottom:10px; }
+  .venta-head{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-family:var(--font-mono); font-size:0.76rem; color:var(--text-dim); padding-bottom:8px; border-bottom:1px solid var(--line); }
+  .vh-hora{ color:var(--text); font-weight:600; }
+  .vh-vend{ color:var(--text); }
+  .vh-n{ margin-left:auto; }
+  .venta-linea{ padding:10px 0; border-bottom:1px solid var(--line); }
+  .venta-linea:last-child{ border-bottom:none; }
+  .vl-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+  .vl-nombre{ font-weight:600; line-height:1.3; min-width:0; overflow-wrap:anywhere; }
+  .vl-nombre small{ font-family:var(--font-mono); font-size:0.72rem; color:var(--text-dim); font-weight:400; }
+  .vl-det{ font-family:var(--font-mono); font-size:0.74rem; color:var(--text-dim); margin:2px 0 8px; }
+  .nums3{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  .nums3 > div{ background:var(--surface2); border-radius:6px; padding:6px 9px; display:flex; flex-direction:column; gap:1px; min-width:0; }
+  .venta-card .nums3 > div{ background:var(--bg); }
+  .nums3 span{ font-family:var(--font-mono); font-size:0.62rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-dim); }
+  .nums3 b{ font-family:var(--font-mono); font-size:0.88rem; }
+  .nums3 i{ font-style:normal; font-family:var(--font-mono); font-size:0.66rem; color:var(--text-dim); }
+  .nums3 .gan-neg{ color:var(--danger); }
+  .venta-pie{ padding:8px 0 10px; border-top:1px dashed var(--line); }
+  .vp-t{ font-family:var(--font-mono); font-size:0.66rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-dim); margin-bottom:6px; }
+  .hoy-strip .hoy-sub{ flex-basis:100%; }
+  .venta-linea .btn-danger{ min-width:42px; min-height:42px; font-size:1rem; flex:none; }
 
   @media (max-width:800px){
     select, input{ font-size:16px; } /* con menos de 16 px el iPhone hace zoom al tocar un campo */
@@ -771,20 +804,11 @@
         <button class="chip" data-f="efectivo" onclick="setFiltroPago('efectivo')">Efectivo</button>
         <button class="chip" data-f="qr" onclick="setFiltroPago('qr')">QR</button>
       </div>
-      <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Fecha y hora</th><th>Producto</th><th>Vendedor y pago</th>
-            <th class="num mono">Cant.</th>
-            <th class="num mono">Total (Bs)</th>
-            <th class="num mono">Ganancia (Bs)</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="salesBody"></tbody>
-      </table>
+      <div class="field" style="margin-bottom:12px;">
+        <input type="text" id="histBuscar" placeholder="Buscar: producto, código o vendedor" oninput="setHistTexto(this.value)" autocomplete="off">
       </div>
+      <div id="histResumen"></div>
+      <div id="salesBody" class="ventas-lista"></div>
       <div id="salesMore" class="more-row" style="display:none;"></div>
       <div id="salesEmpty" class="empty-state" style="display:none; margin-top:12px;">
         Todavía no hay ventas registradas.
@@ -1212,6 +1236,7 @@ let shardRetryAt = {};  // cuándo se refrescó por última vez cada bloque que 
 let restoring = false;  // true mientras se restaura un respaldo (pausa la sincronización de fondo)
 let cartPago = null;          // cómo pagó el cliente de la venta actual: 'efectivo' | 'qr' | null (sin elegir)
 let filtroPago = 'todos';     // filtro del historial de ventas
+let histTexto = '';           // búsqueda escrita en el historial de ventas
 let periodoResumen = 'hoy';   // periodo que muestra el Resumen
 let ventasVisibles = 50;      // cuántas ventas dibuja el historial (con muchas ventas la pantalla se pondría lenta)
 let modalStockInicial = null; // stock con el que se abrió el formulario de edición de un producto
@@ -1242,7 +1267,7 @@ let registrandoVenta = false;   // evita registrar la misma venta dos veces con 
 let guardandoProducto = false; // evita que un doble toque en "Guardar" cree el producto dos veces
 let procesandoImagen = null;   // promesa mientras se prepara la foto elegida
 let imgToken = 0;              // cambia al abrir/cerrar el formulario: una foto que llega tarde no se aplica a otro producto
-const VERSION = '1.9-firebase';
+const VERSION = '1.10-firebase';
 
 const esperar = ms => new Promise(r=>setTimeout(r, ms));
 // Deja que la pantalla se repinte (barra de avance) sin colgarse si la pestaña está en segundo plano
@@ -2716,6 +2741,9 @@ async function registrarVentaInterno(forzar){
   });
 
   const totalVenta = cart.reduce((a,c)=>a + c.cantidad*c.precio, 0);
+  const costoVenta = cart.reduce((a,c)=>a + c.cantidad*c.costo, 0);
+  const nProductos = cart.length;
+  const nUnidades = cart.reduce((a,c)=>a + c.cantidad, 0);
 
   // Primero se guarda la venta: si no se puede, se deshace todo y el carrito queda como estaba (no se pierde nada)
   if(!(await saveSales())){
@@ -2742,9 +2770,10 @@ async function registrarVentaInterno(forzar){
   renderCart();
   document.getElementById('ventaSearch').value = '';
   document.getElementById('ventaVendedor').value = '';
+  const detalleVenta = `\n${nProductos} producto${nProductos === 1 ? '' : 's'} · ${nUnidades} unidad${nUnidades === 1 ? '' : 'es'}\nPor mayor Bs ${num2(costoVenta)} · Ganancia ${gananciaTxt(totalVenta - costoVenta)}`;
   showToast(stockGuardado
-    ? `Venta registrada: Bs ${totalVenta.toFixed(2)} — ${vendedor} (${pago === 'qr' ? 'QR' : 'Efectivo'})`
-    : `Venta registrada: Bs ${totalVenta.toFixed(2)}. El stock se actualiza apenas vuelva la conexión.`);
+    ? `Venta registrada: Bs ${totalVenta.toFixed(2)} — ${vendedor} (${pago === 'qr' ? 'QR' : 'Efectivo'})${detalleVenta}`
+    : `Venta registrada: Bs ${totalVenta.toFixed(2)}. El stock se actualiza apenas vuelva la conexión.${detalleVenta}`, 6000);
 }
 
 function setPago(m){ cartPago = m; renderPagoToggle(); }
@@ -3065,49 +3094,141 @@ function renderHoyResumen(){
     const suma = f=>vs.filter(f).reduce((a, v)=>a + (Number(v.total) || 0), 0);
     const total = suma(()=>true);
     const nVentas = new Set(vs.map(v=>v.ventaId || v.id)).size;
-    html = `<div class="hoy-strip"><span>Hoy: <b>Bs ${total.toFixed(2)}</b> · ${nVentas} venta${nVentas === 1 ? '' : 's'}</span><small>Efectivo Bs ${suma(v=>v.pago === 'efectivo').toFixed(2)} · QR Bs ${suma(v=>v.pago === 'qr').toFixed(2)}</small></div>`;
+    const th = sumarLineas(vs);
+    html = `<div class="hoy-strip"><span>Hoy: <b>Bs ${total.toFixed(2)}</b> · ${nVentas} venta${nVentas === 1 ? '' : 's'}</span><small>Efectivo Bs ${suma(v=>v.pago === 'efectivo').toFixed(2)} · QR Bs ${suma(v=>v.pago === 'qr').toFixed(2)}</small><small class="hoy-sub">Por mayor Bs ${num2(th.costo)} · Ganancia ${gananciaTxt(th.gan)}</small></div>`;
   }
   if(el.dataset.html === html) return;
   el.dataset.html = html;
   el.innerHTML = html;
+}
+// ---------- Historial de ventas: una tarjeta por venta, agrupadas por día con sus totales ----------
+// Cifras de una línea de venta. El costo por mayor sale de total − ganancia, así también sirve para ventas viejas.
+function numerosLinea(s){
+  const total = Number(s.total) || 0, gan = Number(s.ganancia) || 0, cant = Number(s.cantidad) || 0;
+  const costoTotal = total - gan;
+  // Se calculan desde los totales (que siempre se guardan) y no desde los precios unitarios: las ventas viejas pueden no traerlos.
+  const pu = Number(s.precioUnitario), cu = Number(s.costoUnitario);
+  return {
+    total, gan, cant, costoTotal,
+    precioUnit: cant ? total / cant : (isFinite(pu) ? pu : 0),
+    costoUnit: cant ? costoTotal / cant : (isFinite(cu) ? cu : 0),
+    margen: total > 0 ? gan / total * 100 : 0
+  };
+}
+function nBs(n){ return 'Bs ' + num2(n); }
+function gananciaTxt(g){ return (g < 0 ? '−' : '+') + 'Bs ' + num2(Math.abs(g)); }
+function sumarLineas(arr){
+  let total = 0, costo = 0, gan = 0, unid = 0, ef = 0, qr = 0;
+  const ids = new Set();
+  arr.forEach(s=>{
+    const n = numerosLinea(s);
+    total += n.total; costo += n.costoTotal; gan += n.gan; unid += n.cant;
+    if(s.pago === 'efectivo') ef += n.total; else if(s.pago === 'qr') qr += n.total;
+    ids.add(s.ventaId || s.id);
+  });
+  return { total, costo, gan, unid, ef, qr, ventas: ids.size };
+}
+function numsHtml(x, extra){
+  return `<div class="nums3"><div><span>Total</span><b>${nBs(x.total)}</b></div><div><span>Por mayor</span><b>${nBs(x.costo)}</b></div><div><span>Ganancia</span><b class="${x.gan < 0 ? 'gan-neg' : 'profit-pos'}">${x.gan < 0 ? '−' : '+'}${num2(Math.abs(x.gan))}</b>${extra || ''}</div></div>`;
+}
+function etiquetaDiaLarga(k){
+  const hoy = claveDia(new Date().toISOString());
+  const a = new Date(); a.setDate(a.getDate() - 1);
+  const base = etiquetaDia(k);
+  if(k === hoy) return 'Hoy · ' + base;
+  if(k === claveDia(a.toISOString())) return 'Ayer · ' + base;
+  return base;
+}
+function setHistTexto(v){ histTexto = v; ventasVisibles = 50; renderSales(); }
+function cabeceraDia(k, lineas){
+  const x = sumarLineas(lineas);
+  const sinMetodo = x.total - x.ef - x.qr;
+  const div = document.createElement('div');
+  div.className = 'dia-head';
+  div.innerHTML = `<div class="dh-top"><b>${k === 'sin-fecha' ? 'Sin fecha' : escapeHtml(etiquetaDiaLarga(k))}</b><span>${textoVentas(x.ventas)} · ${x.unid} unidad${x.unid === 1 ? '' : 'es'}</span></div>` +
+    numsHtml(x) +
+    `<div class="dh-sub">Efectivo ${nBs(x.ef)} · QR ${nBs(x.qr)}${sinMetodo > 0.005 ? ' · Sin método ' + nBs(sinMetodo) : ''}</div>`;
+  return div;
+}
+function tarjetaVenta(tk){
+  const f = new Date(tk.fecha);
+  const hora = isNaN(f) ? '—' : f.toLocaleTimeString('es-BO', {hour:'2-digit', minute:'2-digit'});
+  const completa = isNaN(f) ? '' : f.toLocaleDateString('es-BO') + ' ' + hora;
+  const tot = sumarLineas(tk.lineas);
+  const lineas = tk.lineas.map(s=>{
+    const n = numerosLinea(s);
+    return `<div class="venta-linea">
+      <div class="vl-top">
+        <div class="vl-nombre">${escapeHtml(s.productNombre)}${s.productCodigo ? ` <small>${escapeHtml(s.productCodigo)}</small>` : ''}</div>
+        <button class="btn btn-ghost btn-danger" title="Anular venta" onclick="deleteSale('${s.id}')">✕</button>
+      </div>
+      <div class="vl-det">${n.cant} × ${nBs(n.precioUnit)} · por mayor ${nBs(n.costoUnit)} c/u</div>
+      ${numsHtml({ total: n.total, costo: n.costoTotal, gan: n.gan }, `<i>${n.margen.toFixed(0)}% ganancia</i>`)}
+    </div>`;
+  }).join('');
+  const div = document.createElement('div');
+  div.className = 'venta-card';
+  div.innerHTML = `<div class="venta-head" title="${escapeAttr(completa)}"><span class="vh-hora">${hora}</span><span class="vh-vend">${escapeHtml(tk.vendedor || '—')}</span>${pagoChipHtml(tk.pago)}${tk.lineas.length > 1 ? `<span class="vh-n">${tk.lineas.length} productos · ${tot.unid} unid.</span>` : ''}</div>` +
+    lineas +
+    (tk.lineas.length > 1 ? `<div class="venta-pie"><div class="vp-t">Total de esta venta</div>${numsHtml(tot)}</div>` : '');
+  return div;
 }
 function renderSales(){
   renderHoyResumen();
   const body = document.getElementById('salesBody');
   const empty = document.getElementById('salesEmpty');
   const more = document.getElementById('salesMore');
+  const resumen = document.getElementById('histResumen');
   body.innerHTML = '';
-  const filtradas = filtroPago === 'todos' ? sales : sales.filter(s=>s.pago === filtroPago);
+  const q = normalizeText(histTexto).trim();
+  let filtradas = filtroPago === 'todos' ? sales : sales.filter(s=>s.pago === filtroPago);
+  if(q) filtradas = filtradas.filter(s=>normalizeText(`${s.productNombre} ${s.productCodigo || ''} ${s.vendedor || ''}`).includes(q));
   if(filtradas.length === 0){
-    empty.textContent = sales.length === 0 ? 'Todavía no hay ventas registradas.' : 'No hay ventas con ese método de pago.';
+    empty.textContent = sales.length === 0 ? 'Todavía no hay ventas registradas.' : (q ? 'No hay ventas que coincidan con esa búsqueda.' : 'No hay ventas con ese método de pago.');
     empty.style.display = 'block';
     more.style.display = 'none';
     more.dataset.html = '';
+    resumen.innerHTML = '';
     return;
   }
   empty.style.display = 'none';
-  // Las más nuevas primero. Solo se dibujan las primeras: con miles de ventas la pantalla se pondría pesada.
+  // Las más nuevas primero
   const ordenadas = [...filtradas].sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
-  const lista = ordenadas.slice(0, ventasVisibles);
+  // Las líneas de una misma venta (mismo ventaId) se juntan en una tarjeta
+  const tickets = [];
+  const porId = new Map();
+  ordenadas.forEach(s=>{
+    const k = s.ventaId || s.id;
+    let tk = porId.get(k);
+    if(!tk){ tk = { k, fecha: s.fecha, vendedor: s.vendedor, pago: s.pago, lineas: [] }; porId.set(k, tk); tickets.push(tk); }
+    tk.lineas.push(s);
+  });
+  tickets.forEach(tk=>tk.lineas.reverse()); // en el orden en que se cargaron
+  // Totales de cada día (sobre todas las ventas del filtro, no solo las que se dibujan)
+  const dias = new Map();
+  ordenadas.forEach(s=>{
+    const k = claveDia(s.fecha) || 'sin-fecha';
+    if(!dias.has(k)) dias.set(k, []);
+    dias.get(k).push(s);
+  });
+  // Con búsqueda o método elegido se muestra el total de lo filtrado
+  if(q || filtroPago !== 'todos'){
+    const x = sumarLineas(ordenadas);
+    resumen.innerHTML = `<div class="hist-resumen"><b>${textoVentas(x.ventas)}</b> con este filtro · Total <b>${nBs(x.total)}</b> · Por mayor <b>${nBs(x.costo)}</b> · Ganancia <b>${gananciaTxt(x.gan)}</b></div>`;
+  }else{
+    resumen.innerHTML = '';
+  }
+  // Solo se dibujan las primeras: con miles de ventas la pantalla se pondría pesada.
+  const visibles = tickets.slice(0, ventasVisibles);
   const frag = document.createDocumentFragment();
-  lista.forEach(s=>{
-    const tr = document.createElement('tr');
-    const fecha = new Date(s.fecha);
-    const fechaStr = fecha.toLocaleDateString('es-BO') + ' ' + fecha.toLocaleTimeString('es-BO', {hour:'2-digit', minute:'2-digit'});
-    const nombreConCodigo = s.productCodigo ? `${escapeHtml(s.productNombre)} <span style="color:var(--text-dim); font-family:var(--font-mono); font-size:0.72rem;">${escapeHtml(s.productCodigo)}</span>` : escapeHtml(s.productNombre);
-    tr.innerHTML = `
-      <td class="mono">${fechaStr}</td>
-      <td>${nombreConCodigo}</td>
-      <td>${escapeHtml(s.vendedor || '—')}<div style="margin-top:5px;">${pagoChipHtml(s.pago)}</div></td>
-      <td class="num mono">${s.cantidad}</td>
-      <td class="num mono">${s.total.toFixed(2)}</td>
-      <td class="num mono profit-pos">+${s.ganancia.toFixed(2)}</td>
-      <td><button class="btn btn-ghost btn-danger" title="Anular venta" onclick="deleteSale('${s.id}')">✕</button></td>
-    `;
-    frag.appendChild(tr);
+  let diaActual = null;
+  visibles.forEach(tk=>{
+    const dk = claveDia(tk.fecha) || 'sin-fecha';
+    if(dk !== diaActual){ diaActual = dk; frag.appendChild(cabeceraDia(dk, dias.get(dk))); }
+    frag.appendChild(tarjetaVenta(tk));
   });
   body.appendChild(frag);
-  const quedan = ordenadas.length - lista.length;
+  const quedan = tickets.length - visibles.length;
   const html = quedan > 0 ? `<button class="btn" onclick="mostrarMasVentas()">Mostrar 50 más (quedan ${quedan})</button>` : '';
   if(more.dataset.html !== html){ more.dataset.html = html; more.innerHTML = html; } // si no cambió no se toca el botón
   more.style.display = quedan > 0 ? 'block' : 'none';
@@ -3299,21 +3420,24 @@ function exportVentasCsv(){
   const p2 = n=>String(n).padStart(2, '0');
   const pagoTxt = x => x === 'efectivo' ? 'Efectivo' : (x === 'qr' ? 'QR' : 'Sin dato');
   const SEP = ';';
-  const filas = [['Fecha','Hora','Producto','Código','Cantidad','Precio unitario (Bs)','Total (Bs)','Ganancia (Bs)','Vendedor','Pago'].map(csvTexto).join(SEP)];
+  const filas = [['Fecha','Hora','Producto','Código','Cantidad','Precio unitario (Bs)','Por mayor unitario (Bs)','Total (Bs)','Total por mayor (Bs)','Ganancia (Bs)','Vendedor','Pago'].map(csvTexto).join(SEP)];
   vs.forEach(s=>{
     const d = new Date(s.fecha);
+    const n = numerosLinea(s);
     filas.push([
       csvTexto(`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`),
       csvTexto(`${p2(d.getHours())}:${p2(d.getMinutes())}`),
       csvTexto(s.productNombre), csvTexto(s.productCodigo || ''),
-      s.cantidad, csvNum(s.precioUnitario), csvNum(s.total), csvNum(s.ganancia),
+      s.cantidad, csvNum(n.precioUnit), csvNum(n.costoUnit), csvNum(n.total), csvNum(n.costoTotal), csvNum(n.gan),
       csvTexto(s.vendedor || ''), csvTexto(pagoTxt(s.pago))
     ].join(SEP));
   });
   const suma = arr => arr.reduce((a,s)=>a + s.total, 0);
-  const filaTotal = (titulo, valor) => ['""','""', csvTexto(titulo), '""','""','""', csvNum(valor), '""','""','""'].join(SEP);
+  // columnas: 0 fecha, 1 hora, 2 producto (acá va el título), 3 código, 4 cantidad, 5 precio, 6 por mayor unit., 7 total, 8 total por mayor, 9 ganancia, 10 vendedor, 11 pago
+  const filaTotal = (titulo, total, mayor, gan) => ['""','""', csvTexto(titulo), '""','""','""','""', csvNum(total), mayor === undefined ? '""' : csvNum(mayor), gan === undefined ? '""' : csvNum(gan), '""','""'].join(SEP);
+  const tv = sumarLineas(vs);
   filas.push('');
-  filas.push(filaTotal('TOTAL VENDIDO', suma(vs)));
+  filas.push(filaTotal('TOTAL VENDIDO', tv.total, tv.costo, tv.gan));
   filas.push(filaTotal('Cobrado en efectivo', suma(vs.filter(s=>s.pago === 'efectivo'))));
   filas.push(filaTotal('Cobrado por QR', suma(vs.filter(s=>s.pago === 'qr'))));
   const sinPago = vs.filter(s=>s.pago !== 'efectivo' && s.pago !== 'qr');
@@ -3777,12 +3901,12 @@ async function restoreBackup(norm){
 
 // ---------- Toast ----------
 let toastTimer;
-function showToast(msg){
+function showToast(msg, ms){
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), ms || 2200);
 }
 
 document.querySelectorAll('.app-version').forEach(e=>{ e.textContent = VERSION; });
