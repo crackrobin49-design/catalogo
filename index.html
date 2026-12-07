@@ -669,6 +669,77 @@
   .hoy-strip .hoy-sub{ flex-basis:100%; }
   .venta-linea .btn-danger{ min-width:42px; min-height:42px; font-size:1rem; flex:none; }
 
+  /* ===== v1.11 ===== */
+  /* Títulos de sección grandes y fáciles de ver */
+  .sec-title{ font-family:var(--font-display); font-weight:700; font-size:1.3rem; line-height:1.2; margin:36px 0 12px; padding-left:12px; border-left:4px solid var(--copper); }
+  .sec-title.in-card{ font-size:1.12rem; margin:0 0 8px; }
+  .two-col .sec-title, .stats-row + .sec-title{ margin-top:0; }
+  .sec-sub{ color:var(--text-dim); font-size:0.82rem; margin:-4px 0 12px 16px; line-height:1.4; }
+  .control-head .ct{ font-size:0.86rem; }
+  .control-card.grande .control-head .ct{ font-family:var(--font-display); font-weight:700; font-size:1.08rem; letter-spacing:0; text-transform:none; }
+  .control-card.grande{ margin-top:0; }
+  .control-card.alerta{ border-color:var(--danger); }
+  .control-head .cb.ok{ color:var(--ok); border-color:var(--ok); }
+  .nav-badge{ margin-left:8px; background:var(--danger); color:#fff; border-radius:999px; font-size:0.68rem; padding:1px 7px; font-family:var(--font-mono); vertical-align:middle; }
+
+  /* Reposición como lista de casillas */
+  .repo-intro{ font-size:0.86rem; color:var(--text-dim); margin:12px 0 10px; line-height:1.45; }
+  .repo-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .repo-actions .btn{ padding:7px 12px; font-size:0.78rem; }
+  .restock-row{ cursor:pointer; min-height:58px; }
+  .restock-row.sel{ background:rgba(127,168,140,0.12); border-radius:6px; }
+  .repo-check{ width:28px; height:28px; border:2px solid var(--text-dim); border-radius:6px; flex:none; display:flex; align-items:center; justify-content:center; font-weight:700; color:#111; }
+  .restock-row.sel .repo-check{ background:var(--ok); border-color:var(--ok); }
+  .repo-cant{ font-family:var(--font-mono); font-weight:700; color:var(--danger); font-size:0.9rem; white-space:nowrap; text-align:right; }
+  .repo-cant small{ display:block; font-size:0.62rem; font-weight:400; color:var(--text-dim); }
+  .repo-confirmar{ width:100%; padding:13px; margin-top:12px; font-size:0.95rem; }
+  .repo-deshacer{ margin-top:12px; font-size:0.84rem; color:var(--text-dim); display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .restock-meta .aviso{ color:var(--danger); }
+
+  /* Historial: fotos, días que se abren y se cierran */
+  .dia-head{ cursor:pointer; user-select:none; }
+  .dh-arrow{ display:inline-block; width:1.1em; color:var(--copper); font-size:0.9em; }
+  .dia-head .dh-hint{ font-family:var(--font-mono); font-size:0.66rem; color:var(--text-dim); margin-top:6px; }
+  .vl-main{ display:flex; gap:10px; align-items:flex-start; }
+  .vl-thumb{ width:56px; height:56px; border-radius:6px; background:var(--surface2); flex:none; overflow:hidden; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:0.52rem; color:var(--text-dim); text-align:center; }
+  .vl-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .vl-thumb.zoomable{ cursor:zoom-in; }
+  .vl-body{ flex:1; min-width:0; }
+  .venta-linea .nums3{ margin-top:6px; gap:6px; }
+  .venta-linea .nums3 > div{ padding:5px 6px; }
+  .venta-linea .nums3 b{ font-size:0.78rem; white-space:nowrap; }
+  .filtros-hist{ margin:0 0 12px; }
+  .filtros-hist > summary{ cursor:pointer; padding:10px 14px; border:1px solid var(--line); border-radius:8px; font-size:0.88rem; color:var(--text-dim); background:var(--surface); list-style:none; }
+  .filtros-hist > summary::-webkit-details-marker{ display:none; }
+  .filtros-hist[open] > summary{ margin-bottom:12px; }
+  .hist-resumen{ font-size:0.9rem; }
+
+  /* Vendedores con un toque */
+  .quien-chips{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .quien-chips .chip{ margin:0; padding:9px 16px; font-size:0.92rem; }
+  .vend-edit{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .vend-edit .chip{ display:inline-flex; align-items:center; gap:8px; margin:0; }
+  .vend-edit .chip button{ background:none; border:none; color:var(--danger); font-size:1rem; cursor:pointer; padding:0 2px; }
+  .vend-add{ display:flex; gap:8px; }
+  .vend-add input{ flex:1; }
+
+  /* Cierre de caja */
+  .cierre-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .cierre-ventas{ background:var(--surface2); border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin:12px 0; font-size:0.9rem; line-height:1.6; }
+  .cierre-ventas b{ font-family:var(--font-mono); }
+  .cierre-res{ padding:12px 14px; border-radius:8px; border:1px solid var(--line); margin:4px 0 14px; font-size:0.95rem; line-height:1.5; }
+  .cierre-res.ok{ border-color:var(--ok); color:var(--ok); }
+  .cierre-res.mal{ border-color:var(--danger); color:var(--danger); }
+  .cierre-res small{ display:block; color:var(--text-dim); font-size:0.76rem; }
+  .rango-box{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  .rango-box .field{ margin-bottom:0; }
+
+  /* Medidor de espacio */
+  .meter{ height:12px; border-radius:999px; background:var(--surface2); overflow:hidden; margin:8px 0; border:1px solid var(--line); }
+  .meter > span{ display:block; height:100%; background:var(--ok); min-width:2px; }
+  .meter.medio > span{ background:#d9a441; }
+  .meter.alerta > span{ background:var(--danger); }
+
   @media (max-width:800px){
     select, input{ font-size:16px; } /* con menos de 16 px el iPhone hace zoom al tocar un campo */
     .app{ flex-direction:column; }
@@ -702,7 +773,7 @@
     <div class="brand"><span class="dot"></span>Taller</div>
     <div class="brand-sub">Catálogo &amp; Ventas</div>
     <div class="nav-item active" data-view="catalogo"><span class="num">01</span>Catálogo</div>
-    <div class="nav-item" data-view="ventas"><span class="num">02</span>Ventas</div>
+    <div class="nav-item" data-view="ventas"><span class="num">02</span>Ventas<span class="nav-badge" id="navRepoBadge" style="display:none;"></span></div>
     <div class="nav-item" data-view="resumen"><span class="num">03</span>Resumen</div>
     <div class="sidebar-foot">
       <div id="syncIndicator" style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
@@ -756,8 +827,18 @@
       </div>
 
       <div id="hoyResumen"></div>
-      <div id="restockPanel"></div>
 
+      <!-- Reposición: está escondida; arriba solo se ve cuánto hay que reponer. Tocala para abrir la lista. -->
+      <div class="control-card grande" id="restockCard" style="margin-bottom:22px;">
+        <button type="button" class="control-head" onclick="toggleRestock()">
+          <span class="ct" id="restockTitulo">Reposición</span>
+          <span class="cb ok" id="restockBadge">nada por reponer ✓</span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="control-body" id="restockPanel"></div>
+      </div>
+
+      <div class="sec-title" style="margin-top:8px;">Vender</div>
       <div class="field">
         <label>Buscar producto (nombre, categoría o código)</label>
         <input type="text" id="ventaSearch" placeholder="Ej: moto, gooseneck, HB-1003…" oninput="ventaMostrar=30; renderVentaSearch()" autocomplete="off">
@@ -765,7 +846,7 @@
       <div id="searchResults" class="search-results"></div>
 
       <div id="cartSection" style="margin-top:22px;">
-        <div class="view-desc" style="margin-bottom:10px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Venta actual</div>
+        <div class="sec-title">Venta actual</div>
         <div id="cartEmpty" class="empty-state">Buscá arriba y tocá un producto para agregarlo acá.</div>
         <div id="cartItems"></div>
 
@@ -790,7 +871,8 @@
 
           <div class="field">
             <label>Vendido por</label>
-            <input type="text" id="ventaVendedor" list="vendedoresLista" autocomplete="off" placeholder="Tu nombre o alias">
+            <input type="text" id="ventaVendedor" list="vendedoresLista" autocomplete="off" placeholder="Tocá un nombre o escribí uno" oninput="renderQuienChips()">
+            <div class="quien-chips" id="ventaQuienChips"></div>
             <datalist id="vendedoresLista"></datalist>
           </div>
 
@@ -798,15 +880,24 @@
         </div>
       </div>
 
-      <div class="view-desc" style="margin:32px 0 10px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Historial</div>
-      <div class="chips" id="pagoFiltro">
-        <button class="chip active" data-f="todos" onclick="setFiltroPago('todos')">Todos</button>
-        <button class="chip" data-f="efectivo" onclick="setFiltroPago('efectivo')">Efectivo</button>
-        <button class="chip" data-f="qr" onclick="setFiltroPago('qr')">QR</button>
+      <div class="sec-title">Historial de ventas</div>
+      <div class="chips" id="histPeriodo">
+        <button class="chip active" data-p="hoy" onclick="setHistPeriodo('hoy')">Hoy</button>
+        <button class="chip" data-p="semana" onclick="setHistPeriodo('semana')">Esta semana</button>
+        <button class="chip" data-p="mes" onclick="setHistPeriodo('mes')">Este mes</button>
+        <button class="chip" data-p="todo" onclick="setHistPeriodo('todo')">Todo</button>
       </div>
-      <div class="field" style="margin-bottom:12px;">
-        <input type="text" id="histBuscar" placeholder="Buscar: producto, código o vendedor" oninput="setHistTexto(this.value)" autocomplete="off">
-      </div>
+      <details class="filtros-hist" id="histFiltros">
+        <summary>Buscar o filtrar (producto, vendedor, efectivo o QR)</summary>
+        <div class="chips" id="pagoFiltro">
+          <button class="chip active" data-f="todos" onclick="setFiltroPago('todos')">Todos</button>
+          <button class="chip" data-f="efectivo" onclick="setFiltroPago('efectivo')">Efectivo</button>
+          <button class="chip" data-f="qr" onclick="setFiltroPago('qr')">QR</button>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <input type="text" id="histBuscar" placeholder="Buscar: producto, código o vendedor" oninput="setHistTexto(this.value)" autocomplete="off">
+        </div>
+      </details>
       <div id="histResumen"></div>
       <div id="salesBody" class="ventas-lista"></div>
       <div id="salesMore" class="more-row" style="display:none;"></div>
@@ -814,10 +905,62 @@
         Todavía no hay ventas registradas.
       </div>
 
+      <!-- Cierre de caja del día -->
+      <div class="sec-title">Cierre de caja</div>
+      <div class="control-card grande" id="cierreCard" style="margin-top:0;">
+        <button type="button" class="control-head" onclick="toggleCierre()">
+          <span class="ct">Cierre de caja del día</span>
+          <span class="cb" id="cierreBadge">sin cerrar</span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="control-body" id="cierreBody">
+          <div class="view-desc" style="margin:12px 0;">Al terminar el día contá la plata de la caja y anotala. La app te dice si cuadra con lo que vendiste en efectivo.</div>
+          <div class="field">
+            <label>Día a cerrar</label>
+            <input type="date" id="cierreDia" onchange="renderCierre(true)">
+          </div>
+          <div id="cierreVentas" class="cierre-ventas"></div>
+          <div class="cierre-grid">
+            <div class="field">
+              <label>Caja inicial (sencillo de la mañana)</label>
+              <input type="number" id="cierreInicial" step="0.5" min="0" inputmode="decimal" placeholder="0" oninput="actualizarCierre()">
+            </div>
+            <div class="field">
+              <label>Gastos pagados de la caja</label>
+              <input type="number" id="cierreGastos" step="0.5" min="0" inputmode="decimal" placeholder="0" oninput="actualizarCierre()">
+            </div>
+          </div>
+          <div class="cierre-grid">
+            <div class="field">
+              <label>Efectivo contado ahora</label>
+              <input type="number" id="cierreContado" step="0.5" min="0" inputmode="decimal" placeholder="Contá y escribí" oninput="actualizarCierre()">
+            </div>
+            <div class="field">
+              <label>QR recibido (opcional)</label>
+              <input type="number" id="cierreQr" step="0.5" min="0" inputmode="decimal" placeholder="Mirá tu banco" oninput="actualizarCierre()">
+            </div>
+          </div>
+          <div id="cierreResultado" class="cierre-res">Escribí cuánto efectivo contaste.</div>
+          <div class="field">
+            <label>Quién cierra</label>
+            <input type="text" id="cierreQuien" autocomplete="off" placeholder="Tocá un nombre o escribí uno" oninput="renderQuienChips()">
+            <div class="quien-chips" id="cierreQuienChips"></div>
+          </div>
+          <div class="field">
+            <label>Nota (opcional)</label>
+            <input type="text" id="cierreNota" maxlength="140" placeholder="Ej: faltó sencillo, se compró bolsas">
+          </div>
+          <button class="btn btn-primary" id="cierreGuardar" style="width:100%; padding:13px;" onclick="guardarCierre()">Guardar cierre</button>
+          <div class="sec-title in-card" style="margin-top:22px;">Cierres guardados</div>
+          <div id="cierreLista"></div>
+        </div>
+      </div>
+
       <!-- Registro de control: ventas anuladas y cambios importantes (no se puede borrar desde la app) -->
-      <div class="control-card" id="controlCard">
+      <div class="sec-title">Registro de control</div>
+      <div class="control-card grande" id="controlCard" style="margin-top:0;">
         <button type="button" class="control-head" onclick="toggleControl()">
-          <span class="ct">Registro de control · anulaciones y cambios</span>
+          <span class="ct">Anulaciones y cambios</span>
           <span class="cb" id="controlBadge">sin anulaciones</span>
           <span class="chev">▾</span>
         </button>
@@ -845,63 +988,78 @@
         <button class="chip" data-p="semana" onclick="setPeriodo('semana')">Esta semana</button>
         <button class="chip" data-p="mes" onclick="setPeriodo('mes')">Este mes</button>
         <button class="chip" data-p="todo" onclick="setPeriodo('todo')">Todo</button>
+        <button class="chip" data-p="rango" onclick="setPeriodo('rango')">Elegir fechas…</button>
+      </div>
+      <div class="rango-box" id="rangoBox" style="display:none;">
+        <div class="field"><label>Desde</label><input type="date" id="rangoDesde" onchange="onRango()"></div>
+        <div class="field"><label>Hasta</label><input type="date" id="rangoHasta" onchange="onRango()"></div>
       </div>
       <div class="stats-row" id="summaryStats"></div>
       <div class="stats-row" id="pagoStats" style="margin-top:-14px;"></div>
-      <div class="view-desc" style="margin:0 0 10px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Inventario ahora</div>
+      <div class="sec-title">Inventario ahora</div>
       <div class="stats-row" id="stockStats"></div>
       <div class="two-col">
         <div>
-          <div class="view-desc" style="margin-bottom:10px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Más vendidos</div>
+          <div class="sec-title">Más vendidos</div>
           <div class="top-products" id="topProducts"></div>
         </div>
         <div>
-          <div class="view-desc" style="margin-bottom:10px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Stock bajo</div>
+          <div class="sec-title">Stock bajo</div>
           <div class="top-products" id="lowStock"></div>
         </div>
       </div>
 
       <div class="two-col" style="margin-top:24px;">
         <div>
-          <div class="view-desc" style="margin-bottom:10px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Más ganancia</div>
+          <div class="sec-title">Más ganancia</div>
           <div class="top-products" id="topGanancia"></div>
         </div>
         <div id="porDiaWrap">
-          <div class="view-desc" style="margin-bottom:6px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Ventas por día</div>
+          <div class="sec-title">Ventas por día</div>
           <div id="porDiaResumen" class="stat-sub" style="margin:0 0 8px;"></div>
           <div class="top-products" id="porDia"></div>
         </div>
       </div>
 
       <div style="margin-top:24px;">
-        <div class="view-desc" style="margin-bottom:10px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Por vendedor</div>
+        <div class="sec-title">Por vendedor</div>
         <div class="top-products" id="porVendedor"></div>
       </div>
 
       <div style="margin-top:24px;">
-        <div class="view-desc" id="sinVentaTitulo" style="margin-bottom:10px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Sin venderse</div>
+        <div class="sec-title" id="sinVentaTitulo">Sin venderse</div>
         <div class="top-products" id="sinVenta"></div>
       </div>
 
       <div style="margin-top:28px; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:14px 16px;">
-        <div class="view-desc" style="margin-bottom:10px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Ajustes</div>
+        <div class="sec-title in-card">Ajustes</div>
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:0.85rem; color:var(--text-dim);">
           <span>Avisar cuando un producto lleve</span>
           <input type="number" id="diasAlerta" min="1" max="365" step="1" style="width:84px;" onchange="onDiasAlertaChange(this.value)">
           <span>días o más sin venderse</span>
         </div>
-      </div>
-
-      <div style="margin-top:28px; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:14px 16px;">
-        <div class="view-desc" style="margin-bottom:6px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Exportar a Excel</div>
-        <div style="font-size:0.82rem; color:var(--text-dim); margin-bottom:12px;">
-          Descarga las ventas del periodo que elegiste arriba (Hoy, Esta semana, etc.) en un archivo que abre Excel o Google Sheets, con los totales de efectivo y QR al final.
+        <div class="sec-title in-card" style="margin-top:22px;">Vendedores</div>
+        <div style="font-size:0.82rem; color:var(--text-dim); margin-bottom:10px;">Estos nombres aparecen para elegir con un toque al vender, al anular y al cerrar la caja. En el Resumen ves cuánto vendió cada uno. Si sacás un nombre, sus ventas anteriores no se tocan.</div>
+        <div class="vend-edit" id="vendEdit"></div>
+        <div class="vend-add">
+          <input type="text" id="vendNuevo" maxlength="30" placeholder="Nombre nuevo (ej: Tía Rosa)" autocomplete="off" onkeydown="if(event.key==='Enter') agregarVendedor()">
+          <button class="btn" onclick="agregarVendedor()">Agregar</button>
         </div>
-        <button class="btn" id="btnExportar" onclick="exportVentasCsv()">Descargar ventas</button>
       </div>
 
       <div style="margin-top:28px; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:14px 16px;">
-        <div class="view-desc" style="margin-bottom:6px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Productos repetidos</div>
+        <div class="sec-title in-card">Exportar a Excel</div>
+        <div style="font-size:0.82rem; color:var(--text-dim); margin-bottom:12px;">
+          Descarga las ventas del periodo que elegiste arriba (Hoy, Esta semana, etc.). El Excel ordenado trae varias hojas: Resumen, Ventas, Por día, Por producto, Por vendedor y Anuladas, con colores, totales y filtros. Abre en Excel y en Google Sheets.
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btnExportarXlsx" onclick="exportVentasXlsx()">Descargar Excel ordenado</button>
+          <button class="btn" id="btnExportar" onclick="exportVentasCsv()">Descargar ventas</button>
+        </div>
+      </div>
+
+      <div style="margin-top:28px; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:14px 16px;">
+        <div class="sec-title in-card">Productos repetidos</div>
         <div style="font-size:0.82rem; color:var(--text-dim); margin-bottom:12px;">
           Busca productos que aparecen dos veces (mismo nombre o mismo código) y te deja elegir con cuál quedarte.
         </div>
@@ -909,12 +1067,12 @@
       </div>
 
       <div style="margin-top:28px; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:14px 16px;">
-        <div class="view-desc" style="margin-bottom:6px; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Respaldo de datos</div>
+        <div class="sec-title in-card">Respaldo de datos</div>
         <div style="font-size:0.82rem; color:var(--text-dim); margin-bottom:12px;">
           Guardá un archivo con todos tus productos, fotos y ventas. Sirve para recuperar todo si algún día se abre una versión nueva vacía.
         </div>
         <div id="backupInfo" style="font-family:var(--font-mono); font-size:0.72rem; margin-bottom:6px;"></div>
-        <div id="usoInfo" style="font-family:var(--font-mono); font-size:0.72rem; margin-bottom:6px; color:var(--text-dim);"></div>
+        <div id="usoInfo" style="font-size:0.82rem; margin:10px 0 12px; color:var(--text-dim);"></div>
         <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--steel-dim); margin-bottom:12px;">Versión <span class="app-version"></span></div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn btn-primary" onclick="exportBackup()">Guardar respaldo</button>
@@ -973,6 +1131,11 @@
         <input type="number" id="pStock" step="1" inputmode="numeric">
       </div>
     </div>
+    <div class="field">
+      <label>De ese stock, ¿cuántas hay en el puesto? (opcional)</label>
+      <input type="number" id="pPuesto" step="1" min="0" inputmode="numeric" placeholder="Vacío = no separar puesto y depósito">
+      <div class="sec-sub" style="margin:6px 0 0;">El resto queda en el depósito. Cada venta descuenta del puesto, y al marcar "Repuse" pasan unidades del depósito al puesto.</div>
+    </div>
     <div class="modal-actions">
       <button class="btn" onclick="closeProductModal()">Cancelar</button>
       <button class="btn btn-primary" onclick="saveProduct()">Guardar</button>
@@ -1002,7 +1165,8 @@
     </div>
     <div class="field">
       <label>¿Quién anula? (queda anotado)</label>
-      <input type="text" id="anularQuien" list="vendedoresLista" autocomplete="off" placeholder="Tu nombre o alias">
+      <input type="text" id="anularQuien" list="vendedoresLista" autocomplete="off" placeholder="Tocá un nombre o escribí uno" oninput="renderQuienChips()">
+      <div class="quien-chips" id="anularQuienChips"></div>
     </div>
     <div class="anular-aviso">Esta anulación queda en el Registro de control con tu nombre y la hora. No se puede borrar desde la app.</div>
     <div class="modal-actions">
@@ -1238,8 +1402,10 @@ let cartPago = null;          // cómo pagó el cliente de la venta actual: 'efe
 let filtroPago = 'todos';     // filtro del historial de ventas
 let histTexto = '';           // búsqueda escrita en el historial de ventas
 let periodoResumen = 'hoy';   // periodo que muestra el Resumen
+let rangoDesde = '', rangoHasta = ''; // fechas del periodo "Elegir fechas" (aaaa-mm-dd)
 let ventasVisibles = 50;      // cuántas ventas dibuja el historial (con muchas ventas la pantalla se pondría lenta)
 let modalStockInicial = null; // stock con el que se abrió el formulario de edición de un producto
+let modalPuestoInicial;       // unidades en el puesto con las que se abrió el formulario (undefined = sin separar)
 let exportando = false;       // true mientras se arma un respaldo (pausa la sincronización de fondo)
 let rawProductos = null;      // último texto guardado/leído de 'productos' (si no cambió, no se vuelve a procesar)
 let rawVentas = null;
@@ -1253,6 +1419,7 @@ let lbContexto = '';         // 'ventas' (muestra el botón de agregar) o 'catal
 let ventaVisibles = [];      // ids dibujados en el buscador de ventas / en el catálogo
 let catalogoVisibles = [];
 let restockVisibles = [];        // ids de los productos que se ven en el panel de Reposición
+let histVisibles = [];           // ids de los productos que se ven en el Historial (para pasar de una foto a otra)
 let catalogoFiltro = 'todos';    // filtro rápido del Catálogo
 let anuladas = [];               // registro de ventas anuladas: se guarda DENTRO de 'ventas', en el mismo guardado en que se borra la venta
 let cambiosLog = [];             // registro de otros cambios (stock o precios editados, productos eliminados, restauraciones): clave 'control'
@@ -1267,7 +1434,7 @@ let registrandoVenta = false;   // evita registrar la misma venta dos veces con 
 let guardandoProducto = false; // evita que un doble toque en "Guardar" cree el producto dos veces
 let procesandoImagen = null;   // promesa mientras se prepara la foto elegida
 let imgToken = 0;              // cambia al abrir/cerrar el formulario: una foto que llega tarde no se aplica a otro producto
-const VERSION = '1.10-firebase';
+const VERSION = '1.11-firebase';
 
 const esperar = ms => new Promise(r=>setTimeout(r, ms));
 // Deja que la pantalla se repinte (barra de avance) sin colgarse si la pestaña está en segundo plano
@@ -1497,8 +1664,23 @@ async function syncProductImages(isBackgroundSync){
 
 // ---------- Ajustes compartidos (días de alerta y fecha del último respaldo) ----------
 const RESPALDO_AVISO_DIAS = 7;
-let config = { diasAlerta: 15, ultimoRespaldo: null, repetidosIgnorados: [] };
+const VENDEDORES_BASE = ['Mamá', 'Papá', 'Robin'];
+let config = { diasAlerta: 15, ultimoRespaldo: null, repetidosIgnorados: [], vendedores: VENDEDORES_BASE.slice() };
 
+// Lista de vendedores guardada: sin repetidos (ni por mayúsculas ni por tildes), nombres cortos y máximo 12. Si no hay nada guardado, los de siempre.
+function limpiarVendedores(v){
+  if(!Array.isArray(v)) return VENDEDORES_BASE.slice();
+  const vistos = new Set(), salida = [];
+  for(const x of v){
+    if(typeof x !== 'string') continue;
+    const n = x.trim().replace(/\s+/g, ' ').slice(0, 30);
+    const k = normalizeText(n).trim();
+    if(!n || vistos.has(k)) continue;
+    vistos.add(k); salida.push(n);
+    if(salida.length >= 12) break;
+  }
+  return salida;
+}
 async function refreshConfig(){
   try{
     const r = await window.storage.get('config', true);
@@ -1507,10 +1689,12 @@ async function refreshConfig(){
     const nuevo = {
       diasAlerta: (dias >= 1 && dias <= 365) ? dias : 15,
       ultimoRespaldo: (typeof c.ultimoRespaldo === 'string' && !isNaN(new Date(c.ultimoRespaldo))) ? c.ultimoRespaldo : null,
-      repetidosIgnorados: Array.isArray(c.repetidosIgnorados) ? c.repetidosIgnorados.filter(x=>typeof x === 'string').slice(-300) : []
+      repetidosIgnorados: Array.isArray(c.repetidosIgnorados) ? c.repetidosIgnorados.filter(x=>typeof x === 'string').slice(-300) : [],
+      vendedores: limpiarVendedores(c.vendedores)
     };
     const cambio = nuevo.diasAlerta !== config.diasAlerta || nuevo.ultimoRespaldo !== config.ultimoRespaldo
-      || nuevo.repetidosIgnorados.join('|') !== (config.repetidosIgnorados || []).join('|');
+      || nuevo.repetidosIgnorados.join('|') !== (config.repetidosIgnorados || []).join('|')
+      || nuevo.vendedores.join('|') !== (config.vendedores || []).join('|');
     config = nuevo;
     return cambio;
   }catch(e){ return false; } // todavía no hay ajustes guardados: quedan los valores por defecto
@@ -1546,6 +1730,8 @@ function claveVendedor(n){ return normalizeText(n).trim().replace(/\s+/g, ' '); 
 function nombreVendedorCanonico(escrito){
   const limpio = escrito.trim().replace(/\s+/g, ' ');
   const k = claveVendedor(limpio);
+  const perfil = (config.vendedores || []).find(n=>claveVendedor(n) === k); // los nombres de la lista mandan: "mama" queda como "Mamá"
+  if(perfil) return perfil;
   const previo = sales.find(s=>s.vendedor && s.vendedor !== 'Sin especificar' && claveVendedor(s.vendedor) === k);
   return previo ? previo.vendedor : limpio;
 }
@@ -1560,12 +1746,64 @@ function listaVendedores(){
 }
 function renderVendedores(){
   const dl = document.getElementById('vendedoresLista');
-  if(!dl) return;
-  dl.innerHTML = listaVendedores().map(n=>`<option value="${escapeAttr(n)}">`).join('');
+  if(dl){
+    const html = listaVendedores().filter(n=>!(config.vendedores || []).some(p=>claveVendedor(p) === claveVendedor(n))).map(n=>`<option value="${escapeAttr(n)}">`).join('');
+    if(dl.dataset.html !== html){ dl.dataset.html = html; dl.innerHTML = html; }
+  }
+  renderQuienChips();
+  renderVendEdit();
+}
+// Botones con los nombres de la lista: un toque y queda escrito el nombre (se puede escribir otro igual)
+const QUIEN_CAMPOS = [['ventaQuienChips', 'ventaVendedor'], ['anularQuienChips', 'anularQuien'], ['cierreQuienChips', 'cierreQuien']];
+function renderQuienChips(){
+  QUIEN_CAMPOS.forEach(([cid, iid])=>{
+    const c = document.getElementById(cid), inp = document.getElementById(iid);
+    if(!c || !inp) return;
+    const actual = claveVendedor(inp.value);
+    const html = (config.vendedores || []).map(n=>
+      `<button type="button" class="chip${actual && claveVendedor(n) === actual ? ' active' : ''}" data-n="${escapeAttr(n)}" onclick="elegirQuien('${iid}', this)">${escapeHtml(n)}</button>`).join('');
+    if(c.dataset.html !== html){ c.dataset.html = html; c.innerHTML = html; }
+  });
+}
+function elegirQuien(iid, btn){
+  const inp = document.getElementById(iid);
+  if(!inp) return;
+  const ya = claveVendedor(inp.value) === claveVendedor(btn.dataset.n);
+  inp.value = ya ? '' : btn.dataset.n; // tocar de nuevo el elegido lo quita
+  renderQuienChips();
+}
+function renderVendEdit(){
+  const el = document.getElementById('vendEdit');
+  if(!el) return;
+  const html = (config.vendedores || []).length
+    ? config.vendedores.map((n, i)=>`<span class="chip">${escapeHtml(n)} <button type="button" title="Quitar" onclick="quitarVendedor(${i})">✕</button></span>`).join('')
+    : '<span style="font-size:0.82rem; color:var(--text-dim);">No hay nombres guardados. Agregá el primero abajo.</span>';
+  if(el.dataset.html !== html){ el.dataset.html = html; el.innerHTML = html; }
+}
+async function agregarVendedor(){
+  const inp = document.getElementById('vendNuevo');
+  const n = (inp.value || '').trim().replace(/\s+/g, ' ').slice(0, 30);
+  if(!n){ showToast('Escribí el nombre'); return; }
+  if((config.vendedores || []).some(x=>claveVendedor(x) === claveVendedor(n))){ showToast('Ese nombre ya está en la lista'); return; }
+  if((config.vendedores || []).length >= 12){ showToast('Ya hay 12 nombres: sacá alguno antes'); return; }
+  await refreshConfig();
+  await updateConfig({ vendedores: limpiarVendedores([...(config.vendedores || []), n]) });
+  inp.value = '';
+  renderVendedores();
+  showToast(`Agregado: ${n}`);
+}
+async function quitarVendedor(i){
+  const n = (config.vendedores || [])[i];
+  if(n === undefined) return;
+  await refreshConfig();
+  await updateConfig({ vendedores: (config.vendedores || []).filter(x=>claveVendedor(x) !== claveVendedor(n)) });
+  renderVendedores();
+  showToast(`Se sacó ${n} de la lista`);
 }
 
-// ---------- Espacio usado (cada bloque de datos admite unos 5 MB) ----------
-const LIMITE_BYTES = 5 * 1024 * 1024;
+// ---------- Espacio usado (el plan gratuito de Firebase da 1 GB en total) ----------
+const LIMITE_ALMACEN = 1024 * 1024 * 1024;
+let almacenInfo = null, almacenAt = 0;
 let usoCache = { rev: -1, n: -1, bytes: 0 };
 function bytesVentas(){
   if(usoCache.rev === salesRev && usoCache.n === sales.length && usoCache.na === anuladas.length) return usoCache.bytes;
@@ -1576,14 +1814,40 @@ function bytesVentas(){
 function bytesProductos(){
   return new Blob([JSON.stringify({ rev: productsRev, items: products.map(p=>{ const { imagen, ...r } = p; return r; }) })]).size;
 }
-function renderUso(){
+// Suma lo que hay guardado en total (fotos aparte del resto). Las fotos van en texto base64, así que 1 letra = 1 byte.
+async function medirAlmacen(forzar){
+  if(!forzar && almacenInfo && Date.now() - almacenAt < 20000) return almacenInfo;
+  try{
+    const l = await window.storage.list('');
+    let fotos = 0, datos = 0;
+    for(const k of ((l && l.keys) || [])){
+      if(k === '__ping') continue;
+      let v = null;
+      try{ const r = await window.storage.get(k, true); v = r && r.value; }catch(e){}
+      if(typeof v !== 'string') continue;
+      if(/^imagenes_\d+$/.test(k)) fotos += v.length; else datos += v.length;
+    }
+    const nFotos = products.filter(p=>p.imgShard != null || p.imagen).length;
+    almacenInfo = { fotos, datos, total: fotos + datos, nFotos, pct: (fotos + datos) / LIMITE_ALMACEN * 100 };
+    almacenAt = Date.now();
+  }catch(e){ /* sin medición por ahora */ }
+  return almacenInfo;
+}
+async function renderUso(){
   const el = document.getElementById('usoInfo');
   if(!el) return;
-  const v = bytesVentas(), p = bytesProductos();
-  const mb = b => (b / 1024 / 1024).toFixed(2);
-  const pv = Math.round(v / LIMITE_BYTES * 100), pp = Math.round(p / LIMITE_BYTES * 100);
-  el.textContent = `Espacio usado: ventas ${mb(v)} de 5 MB (${pv}%) · productos ${mb(p)} de 5 MB (${pp}%)`;
-  el.style.color = (pv >= 80 || pp >= 80) ? 'var(--danger)' : 'var(--text-dim)';
+  const m = await medirAlmacen();
+  if(!m){ el.textContent = ''; return; }
+  const mb = b => (b / 1048576).toFixed(1);
+  const prom = m.nFotos ? m.fotos / m.nFotos : 0;
+  const caben = prom > 0 ? Math.floor((LIMITE_ALMACEN - m.total) / prom) : null;
+  const clase = m.pct >= 80 ? 'alerta' : (m.pct >= 60 ? 'medio' : '');
+  const pctTxt = m.pct < 10 ? m.pct.toFixed(1) : String(Math.round(m.pct));
+  el.innerHTML = `<div class="sec-title in-card">Espacio usado</div>
+    <div>Usás <b>${mb(m.total)} MB</b> de 1 GB gratis (${pctTxt}%)</div>
+    <div class="meter ${clase}"><span style="width:${Math.min(100, Math.max(0.5, m.pct))}%"></span></div>
+    <div style="font-family:var(--font-mono); font-size:0.72rem; line-height:1.6;">Fotos: ${mb(m.fotos)} MB${m.nFotos ? ` (${m.nFotos} productos con foto, unos ${Math.round(prom / 1024)} KB cada una)` : ''}<br>Productos, ventas y registros: ${mb(m.datos)} MB${caben !== null ? `<br>Todavía caben unas ${caben.toLocaleString('es-BO')} fotos más` : ''}</div>
+    ${m.pct >= 80 ? '<div style="color:var(--danger); margin-top:6px;">Queda poco espacio gratis. Conviene dejar de subir fotos y avisarle a Claude.</div>' : ''}`;
 }
 
 function mapaUltimaVenta(){ // una sola pasada por las ventas: {idProducto: fecha de su última venta}
@@ -1624,6 +1888,7 @@ async function loadData(isBackgroundSync){
     seMide = rp.value === null;
     if(!(isBackgroundSync && rp.value !== null && rp.value === rawProductos)){ // si el texto no cambió, no se vuelve a procesar
       const parsed = parseVersioned(rp.value);
+      revisarStock(parsed);
       // En sync de fondo solo aceptamos datos con versión MÁS NUEVA que la nuestra,
       // así nunca pisamos un guardado que acabamos de hacer.
       const adopt = isBackgroundSync ? parsed.rev > productsRev : parsed.rev >= productsRev;
@@ -1643,6 +1908,7 @@ async function loadData(isBackgroundSync){
   if(rs.ok){
     if(!(isBackgroundSync && rs.value !== null && rs.value === rawVentas)){
       const parsed = parseVersioned(rs.value);
+      revisarVigiladas(parsed);
       const adopt = isBackgroundSync ? parsed.rev > salesRev : parsed.rev >= salesRev;
       if(adopt){
         sales = parsed.items;
@@ -1672,6 +1938,16 @@ async function loadData(isBackgroundSync){
   }
   // Una anulación que solo quedó en la copia del registro se vuelve a guardar junto a las ventas
   anuladas = unirPorId(anuladas, cambiosLog.filter(e=>e.tipo === 'anulacion'));
+  // Lo mismo con el descuento de stock
+  if(reguardarStock && !restoring && !exportando){
+    reguardarStock = false;
+    if(await repararStock()) changed = true;
+  }
+  // Otro celular guardó al mismo tiempo y pisó una venta nuestra: se vuelve a guardar junto con las suyas
+  if(reguardarVentas && !restoring && !exportando){
+    reguardarVentas = false;
+    if(await repararVentas()) changed = true;
+  }
 
   // Productos de ejemplo solo la primera vez que se abre (si el dato no existe), nunca por un fallo de lectura
   if(!isBackgroundSync && products.length === 0 && seMide){
@@ -1715,8 +1991,10 @@ async function loadData(isBackgroundSync){
     renderRestockPanel();
     renderAjustes();
     renderControl();
+    renderCierre();
     if(document.getElementById('view-resumen').classList.contains('active')) renderSummary();
   }
+  if(!almacenInfo || Date.now() - almacenAt > 300000) medirAlmacen().then(renderBackupBanner).catch(()=>{});
   renderBackupBanner();
   document.getElementById('footStatus').textContent = products.length + ' productos · ' + sales.length + ' ventas';
 }
@@ -1738,9 +2016,26 @@ async function saveProducts(silencioso){
     return true;
   }catch(e){ if(!silencioso) showToast('Error guardando (revisá tu conexión)'); setSyncStatus(false); return false; }
 }
-async function saveSales(){
-  const nextRev = salesRev + 1;
+// Antes de guardar se mira lo último que hay guardado: si otro celular acaba de registrar una venta, se junta con las nuestras (nunca se pisa).
+// reemplazar=true solo lo usa "Restaurar respaldo", que reemplaza todo a propósito.
+async function saveSales(opciones){
+  const reemplazar = !!(opciones && opciones.reemplazar === true);
+  let nextRev = salesRev + 1;
   try{
+    if(!reemplazar){
+      const r = await leerClave('ventas');
+      if(r.ok && r.value){
+        const rem = parseVersioned(r.value);
+        anuladas = unirPorId(anuladas, rem.anuladas); // el registro de anulaciones solo crece
+        const idsAnul = new Set(anuladas.map(e=>e && e.venta && e.venta.id).filter(Boolean));
+        const mios = new Set(sales.map(s=>s.id));
+        const nuevas = rem.items.filter(s=>s && typeof s.id === 'string' && !mios.has(s.id) && !idsAnul.has(s.id));
+        if(nuevas.length || sales.some(s=>idsAnul.has(s.id))){
+          sales = sales.filter(s=>!idsAnul.has(s.id)).concat(nuevas).sort((a, b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        }
+        nextRev = Math.max(salesRev, rem.rev) + 1;
+      }
+    }
     const texto = JSON.stringify({rev: nextRev, items: sales, anuladas});
     await guardarClave('ventas', texto);
     salesRev = nextRev;
@@ -1748,6 +2043,74 @@ async function saveSales(){
     setSyncStatus(true);
     return true;
   }catch(e){ showToast('Error guardando (revisá tu conexión)'); setSyncStatus(false); return false; }
+}
+// Ventas que este celular acaba de guardar: durante un rato se vigila que otro celular, guardando al mismo tiempo, no las haya pisado.
+// Si pasa, se vuelven a agregar y se guardan juntas.
+const vigiladas = new Map();
+let perdidasVentas = [], reguardarVentas = false;
+const VIGILAR_MS = 30000;
+function revisarVigiladas(parsed){
+  if(!vigiladas.size) return;
+  const ids = new Set(parsed.items.map(s=>s && s.id));
+  const idsAnul = new Set(unirPorId(anuladas, parsed.anuladas).map(e=>e && e.venta && e.venta.id).filter(Boolean));
+  const ahora = Date.now();
+  perdidasVentas = [];
+  vigiladas.forEach((v, id)=>{
+    // Solo se repara si lo guardado NO es más nuevo que lo que guardamos nosotros (señal de que otro celular escribió al mismo tiempo).
+    // Si es más nuevo y no la trae, fue una restauración o una decisión a propósito: no se pelea con eso.
+    if(ahora - v.t > VIGILAR_MS || idsAnul.has(id) || parsed.rev > v.rev){ vigiladas.delete(id); return; }
+    if(!ids.has(id)) perdidasVentas.push(v.linea);
+  });
+  if(perdidasVentas.length) reguardarVentas = true;
+}
+async function repararVentas(){
+  const lista = perdidasVentas; perdidasVentas = [];
+  if(!lista.length) return false;
+  lista.forEach(l=>{ if(!sales.some(s=>s.id === l.id)) sales.unshift(l); });
+  return await saveSales();
+}
+// Descuentos de stock que este celular acaba de guardar: se vigila que otro celular, guardando al mismo tiempo, no los haya pisado.
+const stockVig = new Map();
+let stockPerdido = [], reguardarStock = false;
+function revisarStock(parsed){
+  if(!stockVig.size) return;
+  const ahora = Date.now();
+  const idsAnul = new Set(unirPorId(anuladas, cambiosLog.filter(e=>e.tipo === 'anulacion')).map(e=>e && e.venta && e.venta.id).filter(Boolean));
+  stockPerdido = [];
+  stockVig.forEach((v, id)=>{
+    if(ahora - v.t > VIGILAR_MS || idsAnul.has(id)){ stockVig.delete(id); return; }
+    // Si se restauró un respaldo después, esos datos mandan: no se pelea con eso
+    if(parsed.rev > v.rev && cambiosLog.some(e=>e.tipo === 'restauracion' && String(e.fecha) > new Date(v.t).toISOString())){ stockVig.delete(id); return; }
+    const r = parsed.items.find(x=>x && x.id === v.pid);
+    if(!r){ stockVig.delete(id); return; }
+    if(!(Array.isArray(r.aplicadas) && r.aplicadas.includes(id))) stockPerdido.push(v);
+  });
+  if(stockPerdido.length) reguardarStock = true;
+}
+// Se parte de lo último guardado (que trae el descuento del otro celular) y se vuelve a aplicar el nuestro
+async function repararStock(){
+  const lista = stockPerdido; stockPerdido = [];
+  if(!lista.length) return false;
+  const r = await leerClave('productos');
+  if(r.ok && r.value){
+    const parsed = parseVersioned(r.value);
+    if(parsed.rev >= productsRev){ products = parsed.items; productsRev = parsed.rev; rawProductos = r.value; }
+  }
+  let hizo = false;
+  lista.forEach(v=>{
+    const p = products.find(x=>x.id === v.pid);
+    if(!p || (Array.isArray(p.aplicadas) && p.aplicadas.includes(v.id))) return;
+    p.stock -= v.cant;
+    if(p.enPuesto !== undefined) p.enPuesto = Math.max(0, p.enPuesto - v.cant);
+    if(!p.necesitaReponer) p.pendienteDesde = v.fecha;
+    p.necesitaReponer = true;
+    p.aplicadas = [...(Array.isArray(p.aplicadas) ? p.aplicadas : []), v.id].slice(-12);
+    hizo = true;
+  });
+  if(!hizo) return false;
+  const ok = await saveProducts(true);
+  if(ok) lista.forEach(v=>{ const w = stockVig.get(v.id); if(w) w.rev = productsRev; });
+  return ok;
 }
 function setSyncStatus(ok){
   document.getElementById('syncDot').style.background = ok ? 'var(--ok)' : 'var(--danger)';
@@ -1900,6 +2263,7 @@ function renderProducts(){
         <span class="stock-pill ${stockClass}">${stockN} en stock</span>
       </div>
       <div class="product-row"><span>Por mayor: Bs ${Number(p.costo).toFixed(2)}</span><span>Margen: Bs ${(p.precio - p.costo).toFixed(2)}</span></div>
+      ${p.enPuesto !== undefined ? `<div class="product-row"><span>En el puesto: <b>${p.enPuesto}</b></span><span>En depósito: <b>${Math.max(0, stockN - p.enPuesto)}</b></span></div>` : ''}
       ${rotHtml}
       <div class="card-actions">
         <button class="btn" onclick="openProductModal('${p.id}')">Editar</button>
@@ -1923,68 +2287,147 @@ function escapeHtml(str){
 }
 
 // ---------- Reposición de stock ----------
+let restockAbierto = false;
+let reposSel = new Set();    // productos marcados en la lista (todavía sin confirmar)
+let ultimoRepuesto = null;   // lo último que se marcó como repuesto, para poder deshacerlo
+let reponiendo = false;
+
+// Ventas de ese producto que todavía no se repusieron (desde la primera venta que siguió a la última reposición)
+function ventasPendientes(p){
+  const desde = p.pendienteDesde || p.repuestoEn || null;
+  let arr = sales.filter(s=>s.productId === p.id && (!desde || String(s.fecha) >= desde));
+  if(!p.pendienteDesde && !p.repuestoEn){ // datos muy viejos sin fechas: solo se cuenta la última venta
+    arr = [...arr].sort((a, b)=>String(b.fecha).localeCompare(String(a.fecha))).slice(0, 1);
+  }
+  return arr;
+}
+// Cuánto hay que reponer de un producto: unidades vendidas desde la última reposición y en cuántas ventas
+function infoReponer(p){
+  const arr = ventasPendientes(p);
+  const unidades = arr.reduce((a, s)=>a + (Number(s.cantidad) || 0), 0);
+  return { unidades: Math.max(1, Math.round(unidades)), ventas: Math.max(1, contarVentas(arr)) };
+}
+function toggleRestock(){ restockAbierto = !restockAbierto; renderRestockPanel(); }
+function toggleRepo(id){ if(reposSel.has(id)) reposSel.delete(id); else reposSel.add(id); renderRestockPanel(); }
+function repoTodos(marcar){ reposSel = marcar ? new Set(products.filter(p=>p.necesitaReponer).map(p=>p.id)) : new Set(); renderRestockPanel(); }
+
 function renderRestockPanel(){
-  const panel = document.getElementById('restockPanel');
-  if(!panel) return; // la vista todavía no está en el DOM
+  const body = document.getElementById('restockPanel');
+  const card = document.getElementById('restockCard');
+  if(!body || !card) return; // la vista todavía no está en el DOM
   const necesitan = products.filter(p=>p.necesitaReponer);
   restockVisibles = necesitan.map(p=>p.id);
+  reposSel.forEach(id=>{ if(!necesitan.some(p=>p.id === id)) reposSel.delete(id); });
+  const infos = necesitan.map(p=>({ p, i: infoReponer(p) }));
+  const totalUn = infos.reduce((a, x)=>a + x.i.unidades, 0);
+  const n = necesitan.length;
 
-  if(necesitan.length === 0){
-    panel.innerHTML = `
-      <div class="restock-panel ok">
-        <div class="restock-title">Reposición</div>
-        <div class="restock-row" style="border-bottom:none; padding:2px 4px;">
-          <span class="repo-pill done">Nada por reponer en el puesto</span>
-        </div>
-      </div>
-    `;
-    return;
-  }
+  card.classList.toggle('abierto', restockAbierto);
+  card.classList.toggle('alerta', n > 0);
+  document.getElementById('restockTitulo').textContent = n ? `Hay que reponer: ${totalUn} unidad${totalUn === 1 ? '' : 'es'}` : 'Reposición';
+  const badge = document.getElementById('restockBadge');
+  badge.textContent = n ? `${n} producto${n === 1 ? '' : 's'} · tocá para ver` : 'nada por reponer ✓';
+  badge.className = 'cb ' + (n ? 'alerta' : 'ok');
+  const nb = document.getElementById('navRepoBadge');
+  if(nb){ nb.style.display = n ? '' : 'none'; nb.textContent = String(totalUn); }
 
-  panel.innerHTML = `
-    <div class="restock-panel">
-      <div class="restock-title">Reposición — ${necesitan.length} producto${necesitan.length>1?'s':''} vendido${necesitan.length>1?'s':''}, falta${necesitan.length>1?'n':''} en el puesto</div>
-      ${necesitan.map(p=>`
-        <div class="restock-row" id="restockRow-${p.id}">
-          ${p.imagen ? `<div class="restock-thumb zoomable" onclick="verImagen('${p.id}','repo')" title="Ver foto grande"><img src="${p.imagen}" alt="${escapeHtml(p.nombre)}" loading="lazy" decoding="async"></div>` : ''}
+  let html;
+  if(!n){
+    html = '<div style="padding:14px 0 4px;"><span class="repo-pill done">Nada por reponer en el puesto</span></div>';
+  }else{
+    html = `<div class="repo-intro">Marcá los productos que ya pusiste en el puesto y apretá "Repuse los marcados". Si solo repusiste algunos, marcá solo esos: los demás siguen en la lista.</div>
+      <div class="repo-actions"><button type="button" class="btn" onclick="repoTodos(true)">Marcar todos</button><button type="button" class="btn" onclick="repoTodos(false)">Quitar marcas</button></div>` +
+      infos.map(({ p, i })=>{
+        const sel = reposSel.has(p.id);
+        const dep = p.enPuesto !== undefined ? Math.max(0, p.stock - p.enPuesto) : null;
+        const meta = [p.codigo ? escapeHtml(p.codigo) : '', `${i.ventas} venta${i.ventas === 1 ? '' : 's'}`].filter(Boolean).join(' · ')
+          + (dep !== null ? ` · Puesto ${p.enPuesto} · Depósito ${dep}${dep < i.unidades ? ` <span class="aviso">(en el depósito solo hay ${dep})</span>` : ''}` : '');
+        return `<div class="restock-row${sel ? ' sel' : ''}" id="restockRow-${p.id}" onclick="toggleRepo('${p.id}')">
+          <span class="repo-check">${sel ? '✓' : ''}</span>
+          ${p.imagen ? `<div class="restock-thumb zoomable" onclick="event.stopPropagation(); verImagen('${p.id}','repo')" title="Ver foto grande"><img src="${p.imagen}" alt="${escapeAttr(p.nombre)}" loading="lazy" decoding="async"></div>` : ''}
           <div class="restock-info">
             <div class="restock-name">${escapeHtml(p.nombre)}</div>
-            ${p.codigo ? `<div class="restock-meta">${escapeHtml(p.codigo)}</div>` : ''}
+            <div class="restock-meta">${meta}</div>
           </div>
-          <span class="repo-pill">Necesita reponerse</span>
-          <button class="btn btn-primary" onclick="marcarRepuesto('${p.id}')">Repuesto</button>
-        </div>
-      `).join('')}
-    </div>
-  `;
+          <div class="repo-cant">Reponer ${i.unidades}<small>${i.unidades === 1 ? 'unidad' : 'unidades'}</small></div>
+        </div>`;
+      }).join('') +
+      `<button type="button" class="btn btn-primary repo-confirmar" ${reposSel.size ? '' : 'disabled'} onclick="confirmarRepuestos()">${reposSel.size ? `Repuse los marcados (${reposSel.size})` : 'Marcá lo que ya repusiste'}</button>`;
+  }
+  if(ultimoRepuesto){
+    const k = ultimoRepuesto.previos.length;
+    html += `<div class="repo-deshacer"><span>Marcaste ${k} producto${k === 1 ? '' : 's'} como repuesto${k === 1 ? '' : 's'}.</span><button type="button" class="btn" onclick="deshacerRepuesto()">Deshacer</button></div>`;
+  }
+  if(body._h !== html){ body._h = html; body.innerHTML = html; } // si no cambió no se toca (así no se pierde un toque)
 }
 
-async function marcarRepuesto(id){
-  const p = products.find(x=>x.id===id);
-  if(!p) return;
-
-  // Feedback inmediato: la fila se pone verde antes de re-renderizar el panel
-  const row = document.getElementById(`restockRow-${id}`);
-  if(row){
-    const pill = row.querySelector('.repo-pill');
-    const btn = row.querySelector('.btn');
-    if(pill){ pill.classList.add('done'); pill.textContent = 'Repuesto ✓'; }
-    if(btn){ btn.disabled = true; btn.style.opacity = 0.5; }
-  }
-
-  const antesNec = p.necesitaReponer, antesRep = p.repuestoEn, antesPd = p.pendienteDesde;
-  p.necesitaReponer = false;
-  delete p.pendienteDesde;
-  p.repuestoEn = new Date().toISOString(); // sirve para saber si una venta anulada ya no deja nada por reponer
-  if(!(await saveProducts())){
-    p.necesitaReponer = antesNec; p.repuestoEn = antesRep; // no se guardó: vuelve a quedar por reponer
-    if(antesPd === undefined) delete p.pendienteDesde; else p.pendienteDesde = antesPd;
-    renderRestockPanel();
-    showToast('No se pudo guardar (revisá tu conexión). Probá de nuevo.');
-    return;
-  }
-  setTimeout(()=>{ renderRestockPanel(); }, 700);
-  showToast(`${p.nombre} repuesto en el puesto`);
+function restaurarFlags(p, a){
+  if(a.nec === undefined) delete p.necesitaReponer; else p.necesitaReponer = a.nec;
+  if(a.pd === undefined) delete p.pendienteDesde; else p.pendienteDesde = a.pd;
+  if(a.rep === undefined) delete p.repuestoEn; else p.repuestoEn = a.rep;
+  if(a.puesto === undefined) delete p.enPuesto; else p.enPuesto = a.puesto;
+}
+// Confirma los productos marcados en la lista: salen de Reposición y, si separás puesto y depósito, pasan las unidades del depósito al puesto
+async function confirmarRepuestos(){
+  if(reponiendo) return;
+  if(!reposSel.size){ showToast('Marcá al menos un producto'); return; }
+  reponiendo = true;
+  try{
+    await loadData(true); // se trabaja con lo último que hay guardado
+    const ahora = new Date().toISOString();
+    const previos = [];
+    [...reposSel].forEach(id=>{
+      const p = products.find(x=>x.id === id);
+      if(!p || !p.necesitaReponer) return;
+      const un = infoReponer(p).unidades;
+      const antes = { nec: p.necesitaReponer, pd: p.pendienteDesde, rep: p.repuestoEn, puesto: p.enPuesto };
+      let sumo = 0;
+      if(p.enPuesto !== undefined){ sumo = Math.min(un, Math.max(0, p.stock - p.enPuesto)); p.enPuesto += sumo; }
+      p.necesitaReponer = false;
+      delete p.pendienteDesde;
+      p.repuestoEn = ahora; // sirve para saber si una venta anulada ya no deja nada por reponer
+      previos.push({ id, antes, sumo });
+    });
+    if(!previos.length){ reposSel.clear(); renderRestockPanel(); return; }
+    if(!(await saveProducts())){
+      previos.forEach(x=>{ const p = products.find(q=>q.id === x.id); if(p) restaurarFlags(p, x.antes); });
+      renderRestockPanel();
+      showToast('No se pudo guardar (revisá tu conexión). Probá de nuevo.');
+      return;
+    }
+    previos.forEach(x=>reposSel.delete(x.id));
+    ultimoRepuesto = { previos };
+    renderProducts(); renderVentaSearch(); renderRestockPanel();
+    showToast(`${previos.length} producto${previos.length === 1 ? '' : 's'} repuesto${previos.length === 1 ? '' : 's'} en el puesto`);
+  }finally{ reponiendo = false; }
+}
+// Compatibilidad: marca un solo producto
+async function marcarRepuesto(id){ reposSel = new Set([id]); await confirmarRepuestos(); }
+async function deshacerRepuesto(){
+  if(!ultimoRepuesto || reponiendo) return;
+  reponiendo = true;
+  try{
+    await loadData(true);
+    const copia = [];
+    ultimoRepuesto.previos.forEach(x=>{
+      const p = products.find(q=>q.id === x.id);
+      if(!p) return;
+      copia.push({ p, estado: { nec: p.necesitaReponer, pd: p.pendienteDesde, rep: p.repuestoEn, puesto: p.enPuesto } });
+      p.necesitaReponer = true;
+      if(x.antes.pd !== undefined) p.pendienteDesde = x.antes.pd; // la fecha más vieja: así también cuenta lo vendido mientras tanto
+      if(x.antes.rep !== undefined) p.repuestoEn = x.antes.rep; else delete p.repuestoEn;
+      if(p.enPuesto !== undefined && x.sumo) p.enPuesto = Math.max(0, p.enPuesto - x.sumo);
+    });
+    if(!(await saveProducts())){
+      copia.forEach(c=>restaurarFlags(c.p, c.estado));
+      renderRestockPanel();
+      showToast('No se pudo deshacer (revisá tu conexión). Probá de nuevo.');
+      return;
+    }
+    ultimoRepuesto = null;
+    renderProducts(); renderVentaSearch(); renderRestockPanel();
+    showToast('Listo: volvieron a la lista de reposición');
+  }finally{ reponiendo = false; }
 }
 
 // ---------- Modal producto ----------
@@ -2025,12 +2468,15 @@ function openProductModal(id){
     document.getElementById('pCosto').value = p.costo;
     document.getElementById('pStock').value = p.stock;
     modalStockInicial = p.stock;
+    document.getElementById('pPuesto').value = p.enPuesto !== undefined ? p.enPuesto : '';
+    modalPuestoInicial = p.enPuesto;
     setImagePreview(p.imagen || '');
   }else{
     document.getElementById('productModalTitle').textContent = 'Nuevo producto';
     document.getElementById('productId').value = '';
-    ['pNombre','pCodigo','pCategoria','pPrecio','pCosto','pStock'].forEach(id=>document.getElementById(id).value='');
+    ['pNombre','pCodigo','pCategoria','pPrecio','pCosto','pStock','pPuesto'].forEach(id=>document.getElementById(id).value='');
     modalStockInicial = null;
+    modalPuestoInicial = undefined;
     setImagePreview('');
     // al cargar un producto nuevo el cursor queda directo en el nombre
     setTimeout(()=>{ const n = document.getElementById('pNombre'); if(n && productModalOpen && !document.getElementById('productId').value) n.focus(); }, 60);
@@ -2162,6 +2608,8 @@ async function guardarProductoInterno(forzar, otro){
   const precio = Math.max(0, parseFloat(document.getElementById('pPrecio').value) || 0);
   const costo = Math.max(0, parseFloat(document.getElementById('pCosto').value) || 0);
   const stock = Math.max(0, parseInt(document.getElementById('pStock').value) || 0);
+  const puestoTxt = document.getElementById('pPuesto').value.trim();
+  const enPuesto = puestoTxt === '' ? undefined : Math.max(0, parseInt(puestoTxt) || 0); // undefined = no se separa puesto y depósito
   const imagen = document.getElementById('pImagenData').value || '';
 
   if(!nombre){ showToast('Poné un nombre para el producto'); return; }
@@ -2232,12 +2680,17 @@ async function guardarProductoInterno(forzar, otro){
     }
     // Si el stock no se tocó en el formulario se conserva el actual: otro celular pudo vender mientras se editaba
     const stockFinal = (modalStockInicial !== null && stock === modalStockInicial) ? p.stock : stock;
-    const antesEd = { stock: p.stock, precio: p.precio, costo: p.costo };
+    const antesEd = { stock: p.stock, precio: p.precio, costo: p.costo, puesto: p.enPuesto };
+    // igual que el stock: si no se tocó en el formulario se conserva el actual (otro celular pudo vender mientras tanto)
+    let puestoFinal = (enPuesto === modalPuestoInicial) ? p.enPuesto : enPuesto;
+    if(puestoFinal !== undefined) puestoFinal = Math.min(puestoFinal, stockFinal);
     Object.assign(p, {nombre, codigo, categoria, precio, costo, stock: stockFinal, imagen});
+    if(puestoFinal === undefined) delete p.enPuesto; else p.enPuesto = puestoFinal;
     const cambiosEd = [];
     if((parseInt(antesEd.stock) || 0) !== stockFinal) cambiosEd.push({ campo:'stock', antes: parseInt(antesEd.stock) || 0, despues: stockFinal });
     if((Number(antesEd.precio) || 0) !== precio) cambiosEd.push({ campo:'precio', antes: Number(antesEd.precio) || 0, despues: precio });
     if((Number(antesEd.costo) || 0) !== costo) cambiosEd.push({ campo:'costo', antes: Number(antesEd.costo) || 0, despues: costo });
+    if(antesEd.puesto !== puestoFinal) cambiosEd.push({ campo:'puesto', antes: antesEd.puesto === undefined ? 'sin separar' : antesEd.puesto, despues: puestoFinal === undefined ? 'sin separar' : puestoFinal });
     if(cambiosEd.length) logEdicion = { tipo:'edicion', productId:id, nombre, codigo, cambios: cambiosEd };
   }else{
     nuevoId = cryptoId();
@@ -2251,7 +2704,9 @@ async function guardarProductoInterno(forzar, otro){
         return;
       }
     }
-    products.push({ id: nuevoId, nombre, codigo, categoria, precio, costo, stock, imagen, imgShard, creadoEn: new Date().toISOString() });
+    const nuevoProd = { id: nuevoId, nombre, codigo, categoria, precio, costo, stock, imagen, imgShard, creadoEn: new Date().toISOString() };
+    if(enPuesto !== undefined) nuevoProd.enPuesto = Math.min(enPuesto, stock);
+    products.push(nuevoProd);
   }
   if(!(await saveProducts())){
     // No se pudo guardar: el producto nuevo se saca de la lista para que no quede a medias y el formulario sigue abierto con lo escrito
@@ -2490,7 +2945,7 @@ function mostrarImagenLb(){
   btn.textContent = p.stock <= 0 ? 'Sin stock' : '+ Agregar a la venta';
 }
 function verImagen(id, contexto){
-  const ids = (contexto === 'ventas' ? ventaVisibles : (contexto === 'repo' ? restockVisibles : catalogoVisibles)).filter(i=>{ const p = products.find(x=>x.id === i); return p && p.imagen; });
+  const ids = (contexto === 'ventas' ? ventaVisibles : (contexto === 'repo' ? restockVisibles : (contexto === 'historial' ? histVisibles : catalogoVisibles))).filter(i=>{ const p = products.find(x=>x.id === i); return p && p.imagen; });
   lbLista = ids.includes(id) ? ids : [id];
   lbIdx = lbLista.indexOf(id);
   lbContexto = contexto;
@@ -2580,7 +3035,7 @@ function renderVentaSearch(){
         <div class="search-result-thumb${p.imagen ? ' zoomable' : ''}" ${p.imagen ? `onclick="event.stopPropagation(); verImagen('${p.id}','ventas')" title="Ver foto grande"` : ''}>${thumb}</div>
         <div class="search-result-info">
           <div class="search-result-name">${escapeHtml(p.nombre)}</div>
-          <div class="search-result-meta">${p.codigo ? escapeHtml(p.codigo)+' · ' : ''}${escapeHtml(p.categoria||'General')} · ${outOfStock ? 'sin stock' : p.stock+' en stock'}</div>
+          <div class="search-result-meta">${p.codigo ? escapeHtml(p.codigo)+' · ' : ''}${escapeHtml(p.categoria||'General')} · ${outOfStock ? 'sin stock' : p.stock+' en stock' + (p.enPuesto !== undefined ? ' (puesto ' + p.enPuesto + ')' : '')}</div>
         </div>
         <div class="search-result-price mono">Bs ${Number(p.precio).toFixed(2)}</div>
         <div class="search-result-add">${outOfStock ? '—' : '+ Agregar'}</div>
@@ -2712,10 +3167,8 @@ async function registrarVentaInterno(forzar){
   const fecha = new Date().toISOString();
 
   const lineasNuevas = [];
-  const previos = new Map(); // cómo estaba cada producto antes de la venta, por si hay que deshacer
   cart.forEach(item=>{
     const p = products.find(x=>x.id===item.productId);
-    if(!previos.has(p.id)) previos.set(p.id, { p, stock: p.stock, nec: p.necesitaReponer, pd: p.pendienteDesde });
     const total = item.cantidad * item.precio;
     const ganancia = total - (item.cantidad * item.costo);
     const linea = {
@@ -2735,45 +3188,54 @@ async function registrarVentaInterno(forzar){
     };
     sales.unshift(linea);
     lineasNuevas.push(linea);
-    p.stock -= item.cantidad;
-    if(!p.necesitaReponer) p.pendienteDesde = fecha; // desde esta venta hay mercadería que reponer
-    p.necesitaReponer = true;
   });
 
   const totalVenta = cart.reduce((a,c)=>a + c.cantidad*c.precio, 0);
-  const costoVenta = cart.reduce((a,c)=>a + c.cantidad*c.costo, 0);
-  const nProductos = cart.length;
-  const nUnidades = cart.reduce((a,c)=>a + c.cantidad, 0);
 
-  // Primero se guarda la venta: si no se puede, se deshace todo y el carrito queda como estaba (no se pierde nada)
+  // 1) Primero se guarda la venta (juntándola con lo que otro celular haya guardado justo ahora, sin pisar nada).
+  //    Si no se puede, se deshace y el carrito queda como estaba: no se pierde nada.
   if(!(await saveSales())){
     const ids = new Set(lineasNuevas.map(l=>l.id));
     sales = sales.filter(x=>!ids.has(x.id));
-    previos.forEach(v=>{
-      v.p.stock = v.stock;
-      if(v.nec === undefined) delete v.p.necesitaReponer; else v.p.necesitaReponer = v.nec;
-      if(v.pd === undefined) delete v.p.pendienteDesde; else v.p.pendienteDesde = v.pd;
-    });
-    renderProducts(); renderVentaSearch(); renderSales(); renderRestockPanel();
+    renderSales(); renderRestockPanel();
     showToast('No se pudo registrar la venta (revisá tu conexión). Probá de nuevo: no se perdió nada.');
     return;
   }
+  lineasNuevas.forEach(l=>vigiladas.set(l.id, { linea: l, t: Date.now(), rev: salesRev })); // unos segundos se vigila que nadie la pise
+
+  // 2) Después se descuenta el stock, sobre lo más reciente que haya guardado cualquier celular
+  await loadData(true);
+  const descuentos = [];
+  cart.forEach(item=>{
+    const p = products.find(x=>x.id===item.productId);
+    if(!p) return;
+    p.stock -= item.cantidad;
+    if(p.enPuesto !== undefined) p.enPuesto = Math.max(0, p.enPuesto - item.cantidad);
+    if(!p.necesitaReponer) p.pendienteDesde = fecha; // desde esta venta hay mercadería que reponer
+    p.necesitaReponer = true;
+    lineasNuevas.filter(l=>l.productId === p.id).forEach(l=>{
+      p.aplicadas = [...(Array.isArray(p.aplicadas) ? p.aplicadas : []), l.id].slice(-12); // constancia de que este descuento ya se aplicó
+      descuentos.push({ id: l.id, pid: p.id, cant: l.cantidad, fecha });
+    });
+  });
   const stockGuardado = await saveProducts();
   if(!stockGuardado) productosPendientes = true; // la venta ya quedó; el descuento de stock se reintenta solo
+  else descuentos.forEach(d=>stockVig.set(d.id, { ...d, t: Date.now(), rev: productsRev }));
   renderProducts();
   renderVentaSearch();
   renderSales();
   renderVendedores();
   renderRestockPanel();
+  renderCierre();
 
   cart = [];
   renderCart();
   document.getElementById('ventaSearch').value = '';
   document.getElementById('ventaVendedor').value = '';
-  const detalleVenta = `\n${nProductos} producto${nProductos === 1 ? '' : 's'} · ${nUnidades} unidad${nUnidades === 1 ? '' : 'es'}\nPor mayor Bs ${num2(costoVenta)} · Ganancia ${gananciaTxt(totalVenta - costoVenta)}`;
+  renderQuienChips();
   showToast(stockGuardado
-    ? `Venta registrada: Bs ${totalVenta.toFixed(2)} — ${vendedor} (${pago === 'qr' ? 'QR' : 'Efectivo'})${detalleVenta}`
-    : `Venta registrada: Bs ${totalVenta.toFixed(2)}. El stock se actualiza apenas vuelva la conexión.${detalleVenta}`, 6000);
+    ? `Venta registrada: Bs ${totalVenta.toFixed(2)} — ${vendedor} (${pago === 'qr' ? 'QR' : 'Efectivo'})`
+    : `Venta registrada: Bs ${totalVenta.toFixed(2)}. El stock se actualiza apenas vuelva la conexión.`);
 }
 
 function setPago(m){ cartPago = m; renderPagoToggle(); }
@@ -2847,6 +3309,7 @@ async function deleteSale(id){
   document.getElementById('anularMotivos').innerHTML = MOTIVOS_ANULAR.map(m=>
     `<button type="button" class="chip" data-m="${escapeAttr(m)}" onclick="elegirMotivoAnular(this)">${escapeHtml(m)}</button>`).join('');
   document.getElementById('anularQuien').value = quienGuardado();
+  renderQuienChips();
   document.getElementById('anularOverlay').classList.add('active');
 }
 function elegirMotivoAnular(btn){
@@ -2875,7 +3338,7 @@ async function confirmarAnulacion(){
     const venta = sales[idx];
     const prod = products.find(x=>x.id === venta.productId);
     const rep = reposicionTras(prod, venta.id);
-    const antesProd = prod ? { stock: prod.stock, nec: prod.necesitaReponer, pd: prod.pendienteDesde } : null;
+    const antesProd = prod ? { stock: prod.stock, nec: prod.necesitaReponer, pd: prod.pendienteDesde, puesto: prod.enPuesto } : null;
     const entrada = {
       id: cryptoId() + Math.random().toString(36).slice(2, 5),
       tipo: 'anulacion',
@@ -2894,16 +3357,19 @@ async function confirmarAnulacion(){
     sales.splice(idx, 1);
     if(prod){
       prod.stock += venta.cantidad;
+      if(prod.enPuesto !== undefined) prod.enPuesto = Math.min(prod.stock, prod.enPuesto + venta.cantidad); // la unidad vuelve al puesto
       if(rep.estado === 'quitado'){ prod.necesitaReponer = false; delete prod.pendienteDesde; }
       else if(rep.estado === 'sigue' && prod.pendienteDesde) prod.pendienteDesde = rep.desde;
     }
     anuladas = [entrada].concat(anuladas);
     // La venta y su anotación se guardan JUNTAS: no puede desaparecer una venta sin que quede constancia
     if(!(await saveSales())){
-      sales.splice(idx, 0, venta); // no se pudo guardar: la venta sigue como estaba
+      if(!sales.some(x=>x.id === venta.id)) sales.push(venta); // no se pudo guardar: la venta sigue como estaba
+      sales.sort((a, b)=>String(b.fecha).localeCompare(String(a.fecha)));
       anuladas = anuladas.filter(e=>e.id !== entrada.id);
       if(prod){
         prod.stock = antesProd.stock;
+        if(antesProd.puesto === undefined) delete prod.enPuesto; else prod.enPuesto = antesProd.puesto;
         if(antesProd.nec === undefined) delete prod.necesitaReponer; else prod.necesitaReponer = antesProd.nec;
         if(antesProd.pd === undefined) delete prod.pendienteDesde; else prod.pendienteDesde = antesProd.pd;
       }
@@ -2971,7 +3437,7 @@ async function volcarControlPendiente(){
 function entradasControl(){ // todas las anotaciones sin repetir, las más nuevas primero
   return unirPorId(anuladas, cambiosLog).sort((a, b)=>String(b.fecha).localeCompare(String(a.fecha)));
 }
-const NOMBRE_CAMPO = { stock:'Stock', precio:'Precio', costo:'Costo por mayor' };
+const NOMBRE_CAMPO = { stock:'Stock', precio:'Precio', costo:'Costo por mayor', puesto:'En el puesto' };
 function describirEntrada(e){
   const v = e.venta || {};
   if(e.tipo === 'anulacion'){
@@ -2983,6 +3449,10 @@ function describirEntrada(e){
   if(e.tipo === 'eliminado') return { etiqueta:'Producto eliminado', producto: e.nombre || '(producto)', detalle: `Tenía stock ${e.stock} · precio Bs ${num2(e.precio)} · por mayor Bs ${num2(e.costo)}${e.codigo ? ' · ' + e.codigo : ''}` };
   if(e.tipo === 'unido') return { etiqueta:'Repetidos unidos', producto: e.nombre || '', detalle: 'Se eliminaron: ' + ((e.eliminados || []).join(', ') || '—') };
   if(e.tipo === 'restauracion') return { etiqueta:'Respaldo restaurado', producto: 'Se reemplazó todo por un respaldo', detalle: `Quedaron ${e.productos} productos y ${e.ventas} ventas. Antes había ${e.antesProductos} productos y ${e.antesVentas} ventas.` };
+  if(e.tipo === 'cierre'){
+    const d = Number(e.diferencia) || 0;
+    return { etiqueta: 'Cierre de caja', producto: 'Día ' + (e.dia || '—'), detalle: `Debía haber Bs ${num2(e.esperado)} · contado Bs ${num2(e.contado)} · ${Math.abs(d) < 0.005 ? 'cuadra' : (d > 0 ? 'sobran' : 'faltan') + ' Bs ' + num2(Math.abs(d))} · ventas Bs ${num2(e.total)}` };
+  }
   return { etiqueta: e.tipo, producto: e.nombre || '', detalle: '' };
 }
 function toggleControl(){ controlAbierto = !controlAbierto; renderControl(); }
@@ -3015,7 +3485,7 @@ function renderControl(){
   if(!card) return;
   const todas = entradasControl();
   const anu = todas.filter(e=>e.tipo === 'anulacion');
-  const cam = todas.filter(e=>e.tipo !== 'anulacion');
+  const cam = todas.filter(e=>e.tipo !== 'anulacion' && e.tipo !== 'cierre');
   const hoy = claveDia(new Date().toISOString());
   const anuHoy = anu.filter(e=>claveDia(e.fecha) === hoy).length;
   const badge = document.getElementById('controlBadge');
@@ -3101,7 +3571,7 @@ function renderHoyResumen(){
   el.dataset.html = html;
   el.innerHTML = html;
 }
-// ---------- Historial de ventas: una tarjeta por venta, agrupadas por día con sus totales ----------
+// ---------- Historial de ventas: Hoy / Esta semana / Este mes / Todo, días que se abren y se cierran ----------
 // Cifras de una línea de venta. El costo por mayor sale de total − ganancia, así también sirve para ventas viejas.
 function numerosLinea(s){
   const total = Number(s.total) || 0, gan = Number(s.ganancia) || 0, cant = Number(s.cantidad) || 0;
@@ -3128,8 +3598,8 @@ function sumarLineas(arr){
   });
   return { total, costo, gan, unid, ef, qr, ventas: ids.size };
 }
-function numsHtml(x, extra){
-  return `<div class="nums3"><div><span>Total</span><b>${nBs(x.total)}</b></div><div><span>Por mayor</span><b>${nBs(x.costo)}</b></div><div><span>Ganancia</span><b class="${x.gan < 0 ? 'gan-neg' : 'profit-pos'}">${x.gan < 0 ? '−' : '+'}${num2(Math.abs(x.gan))}</b>${extra || ''}</div></div>`;
+function numsHtml(x, margen){
+  return `<div class="nums3"><div><span>Total</span><b>${nBs(x.total)}</b></div><div><span>Por mayor</span><b>${nBs(x.costo)}</b></div><div><span>Ganancia${margen !== undefined ? ' · ' + margen + '%' : ''}</span><b class="${x.gan < 0 ? 'gan-neg' : 'profit-pos'}">${x.gan < 0 ? '−' : '+'}${num2(Math.abs(x.gan))}</b></div></div>`;
 }
 function etiquetaDiaLarga(k){
   const hoy = claveDia(new Date().toISOString());
@@ -3139,15 +3609,44 @@ function etiquetaDiaLarga(k){
   if(k === claveDia(a.toISOString())) return 'Ayer · ' + base;
   return base;
 }
+
+let histPeriodo = 'hoy';
+let histImgMap = new Map();
+const diasAbiertos = new Set(), diasCerrados = new Set(); // lo que la persona abrió o cerró a mano
+function setHistPeriodo(p){
+  histPeriodo = p;
+  ventasVisibles = 50;
+  document.querySelectorAll('#histPeriodo .chip').forEach(c=>c.classList.toggle('active', c.dataset.p === p));
+  renderSales();
+}
 function setHistTexto(v){ histTexto = v; ventasVisibles = 50; renderSales(); }
-function cabeceraDia(k, lineas){
+function filtrandoHist(){ return !!normalizeText(histTexto).trim() || filtroPago !== 'todos'; }
+// Hoy está abierto; los otros días muestran solo sus totales hasta que se los toca (con búsqueda o filtro se abren todos)
+function diaAbierto(k){
+  if(filtrandoHist() || diasAbiertos.has(k)) return true; // buscando o filtrando se ve todo, aunque antes se haya cerrado un día
+  if(diasCerrados.has(k)) return false;
+  return histPeriodo === 'hoy' || k === claveDia(new Date().toISOString());
+}
+function toggleDia(k){
+  if(diaAbierto(k)){ diasAbiertos.delete(k); diasCerrados.add(k); }
+  else{ diasCerrados.delete(k); diasAbiertos.add(k); }
+  renderSales();
+}
+function cabeceraDia(k, lineas, abierto){
   const x = sumarLineas(lineas);
   const sinMetodo = x.total - x.ef - x.qr;
   const div = document.createElement('div');
-  div.className = 'dia-head';
-  div.innerHTML = `<div class="dh-top"><b>${k === 'sin-fecha' ? 'Sin fecha' : escapeHtml(etiquetaDiaLarga(k))}</b><span>${textoVentas(x.ventas)} · ${x.unid} unidad${x.unid === 1 ? '' : 'es'}</span></div>` +
+  div.className = 'dia-head' + (abierto ? '' : ' cerrado');
+  div.setAttribute('role', 'button');
+  div.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+  div.tabIndex = 0;
+  div.dataset.dia = k;
+  div.onclick = ()=>toggleDia(k);
+  div.onkeydown = e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleDia(k); } };
+  div.innerHTML = `<div class="dh-top"><b><span class="dh-arrow">${abierto ? '▾' : '▸'}</span>${k === 'sin-fecha' ? 'Sin fecha' : escapeHtml(etiquetaDiaLarga(k))}</b><span>${textoVentas(x.ventas)} · ${x.unid} unidad${x.unid === 1 ? '' : 'es'}</span></div>` +
     numsHtml(x) +
-    `<div class="dh-sub">Efectivo ${nBs(x.ef)} · QR ${nBs(x.qr)}${sinMetodo > 0.005 ? ' · Sin método ' + nBs(sinMetodo) : ''}</div>`;
+    `<div class="dh-sub">Efectivo ${nBs(x.ef)} · QR ${nBs(x.qr)}${sinMetodo > 0.005 ? ' · Sin método ' + nBs(sinMetodo) : ''}</div>` +
+    (abierto ? '' : '<div class="dh-hint">Tocá para ver las ventas de este día</div>');
   return div;
 }
 function tarjetaVenta(tk){
@@ -3157,14 +3656,18 @@ function tarjetaVenta(tk){
   const tot = sumarLineas(tk.lineas);
   const lineas = tk.lineas.map(s=>{
     const n = numerosLinea(s);
-    return `<div class="venta-linea">
+    const pid = s.productId ? escapeAttr(s.productId) : '';
+    const thumb = (s.productId && histImgMap.has(s.productId))
+      ? `<div class="vl-thumb zoomable" onclick="verImagen('${pid}','historial')" title="Ver foto grande"><img data-pid="${pid}" alt="${escapeAttr(s.productNombre)}" loading="lazy" decoding="async"></div>`
+      : '<div class="vl-thumb">sin foto</div>';
+    return `<div class="venta-linea"><div class="vl-main">${thumb}<div class="vl-body">
       <div class="vl-top">
         <div class="vl-nombre">${escapeHtml(s.productNombre)}${s.productCodigo ? ` <small>${escapeHtml(s.productCodigo)}</small>` : ''}</div>
         <button class="btn btn-ghost btn-danger" title="Anular venta" onclick="deleteSale('${s.id}')">✕</button>
       </div>
       <div class="vl-det">${n.cant} × ${nBs(n.precioUnit)} · por mayor ${nBs(n.costoUnit)} c/u</div>
-      ${numsHtml({ total: n.total, costo: n.costoTotal, gan: n.gan }, `<i>${n.margen.toFixed(0)}% ganancia</i>`)}
-    </div>`;
+      ${numsHtml({ total: n.total, costo: n.costoTotal, gan: n.gan }, Math.round(n.margen))}
+    </div></div></div>`;
   }).join('');
   const div = document.createElement('div');
   div.className = 'venta-card';
@@ -3181,10 +3684,19 @@ function renderSales(){
   const resumen = document.getElementById('histResumen');
   body.innerHTML = '';
   const q = normalizeText(histTexto).trim();
-  let filtradas = filtroPago === 'todos' ? sales : sales.filter(s=>s.pago === filtroPago);
+  const per = limitesPeriodo(histPeriodo);
+  let filtradas = ventasDelPeriodo(histPeriodo);
+  if(filtroPago !== 'todos') filtradas = filtradas.filter(s=>s.pago === filtroPago);
   if(q) filtradas = filtradas.filter(s=>normalizeText(`${s.productNombre} ${s.productCodigo || ''} ${s.vendedor || ''}`).includes(q));
+  histVisibles = [];
+  histImgMap = new Map();
+  products.forEach(p=>{ if(p.imagen) histImgMap.set(p.id, p.imagen); });
   if(filtradas.length === 0){
-    empty.textContent = sales.length === 0 ? 'Todavía no hay ventas registradas.' : (q ? 'No hay ventas que coincidan con esa búsqueda.' : 'No hay ventas con ese método de pago.');
+    const periodoTxt = { hoy: 'hoy', semana: 'esta semana', mes: 'este mes' }[histPeriodo];
+    empty.textContent = sales.length === 0 ? 'Todavía no hay ventas registradas.'
+      : (q ? 'No hay ventas que coincidan con esa búsqueda.'
+        : (filtroPago !== 'todos' ? 'No hay ventas con ese método de pago en este período.'
+          : (periodoTxt ? `No hay ventas ${periodoTxt}. Tocá "Esta semana", "Este mes" o "Todo" para ver más.` : 'No hay ventas en este período.')));
     empty.style.display = 'block';
     more.style.display = 'none';
     more.dataset.html = '';
@@ -3193,7 +3705,7 @@ function renderSales(){
   }
   empty.style.display = 'none';
   // Las más nuevas primero
-  const ordenadas = [...filtradas].sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+  const ordenadas = [...filtradas].sort((a, b)=>String(b.fecha).localeCompare(String(a.fecha)));
   // Las líneas de una misma venta (mismo ventaId) se juntan en una tarjeta
   const tickets = [];
   const porId = new Map();
@@ -3205,30 +3717,38 @@ function renderSales(){
   });
   tickets.forEach(tk=>tk.lineas.reverse()); // en el orden en que se cargaron
   // Totales de cada día (sobre todas las ventas del filtro, no solo las que se dibujan)
+  // (cada venta cuenta en el día de su primera línea: así los totales del día coinciden siempre con las tarjetas que se ven)
   const dias = new Map();
-  ordenadas.forEach(s=>{
-    const k = claveDia(s.fecha) || 'sin-fecha';
-    if(!dias.has(k)) dias.set(k, []);
-    dias.get(k).push(s);
+  const ticketsDelDia = new Map();
+  tickets.forEach(tk=>{
+    const k = claveDia(tk.fecha) || 'sin-fecha';
+    if(!dias.has(k)){ dias.set(k, []); ticketsDelDia.set(k, []); }
+    dias.get(k).push(...tk.lineas);
+    ticketsDelDia.get(k).push(tk);
   });
-  // Con búsqueda o método elegido se muestra el total de lo filtrado
-  if(q || filtroPago !== 'todos'){
-    const x = sumarLineas(ordenadas);
-    resumen.innerHTML = `<div class="hist-resumen"><b>${textoVentas(x.ventas)}</b> con este filtro · Total <b>${nBs(x.total)}</b> · Por mayor <b>${nBs(x.costo)}</b> · Ganancia <b>${gananciaTxt(x.gan)}</b></div>`;
-  }else{
-    resumen.innerHTML = '';
-  }
-  // Solo se dibujan las primeras: con miles de ventas la pantalla se pondría pesada.
-  const visibles = tickets.slice(0, ventasVisibles);
+  // Resumen del período (con búsqueda o filtro dice que es de lo filtrado)
+  const x = sumarLineas(ordenadas);
+  resumen.innerHTML = `<div class="hist-resumen"><b>${escapeHtml(per.label)}${filtrandoHist() ? ' (con el filtro)' : ''}:</b> ${textoVentas(x.ventas)} · Total <b>${nBs(x.total)}</b> · Por mayor <b>${nBs(x.costo)}</b> · Ganancia <b>${gananciaTxt(x.gan)}</b></div>`;
+
+  // Solo se dibujan las primeras: con miles de ventas la pantalla se pondría pesada. Un día cerrado muestra solo su cabecera.
   const frag = document.createDocumentFragment();
-  let diaActual = null;
-  visibles.forEach(tk=>{
-    const dk = claveDia(tk.fecha) || 'sin-fecha';
-    if(dk !== diaActual){ diaActual = dk; frag.appendChild(cabeceraDia(dk, dias.get(dk))); }
-    frag.appendChild(tarjetaVenta(tk));
-  });
+  let presupuesto = ventasVisibles, quedan = 0;
+  const idsFoto = [];
+  for(const [k, lineasDia] of dias){
+    const abierto = diaAbierto(k);
+    frag.appendChild(cabeceraDia(k, lineasDia, abierto));
+    if(!abierto) continue;
+    for(const tk of ticketsDelDia.get(k)){
+      if(presupuesto <= 0){ quedan++; continue; }
+      presupuesto--;
+      frag.appendChild(tarjetaVenta(tk));
+      tk.lineas.forEach(s=>{ if(s.productId && histImgMap.has(s.productId) && !idsFoto.includes(s.productId)) idsFoto.push(s.productId); });
+    }
+  }
   body.appendChild(frag);
-  const quedan = tickets.length - visibles.length;
+  histVisibles = idsFoto;
+  // Las fotos se ponen después de dibujar (así el texto aparece enseguida y no se copia la foto dentro del HTML)
+  body.querySelectorAll('img[data-pid]').forEach(im=>{ const src = histImgMap.get(im.dataset.pid); if(src) im.src = src; });
   const html = quedan > 0 ? `<button class="btn" onclick="mostrarMasVentas()">Mostrar 50 más (quedan ${quedan})</button>` : '';
   if(more.dataset.html !== html){ more.dataset.html = html; more.innerHTML = html; } // si no cambió no se toca el botón
   more.style.display = quedan > 0 ? 'block' : 'none';
@@ -3241,7 +3761,20 @@ function limitesPeriodo(p){
   if(p === 'ayer'){ const a = new Date(hoy); a.setDate(a.getDate() - 1); return { desde: a, hasta: hoy, label: 'Ayer' }; }
   if(p === 'semana'){ const d = new Date(hoy); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return { desde: d, hasta: null, label: 'Esta semana' }; } // la semana empieza el lunes
   if(p === 'mes') return { desde: new Date(hoy.getFullYear(), hoy.getMonth(), 1), hasta: null, label: 'Este mes' };
+  if(p === 'rango'){
+    let d = fechaDeClave(rangoDesde), h = fechaDeClave(rangoHasta);
+    if(d && h && d > h){ const x = d; d = h; h = x; }
+    const fin = h ? new Date(h.getFullYear(), h.getMonth(), h.getDate() + 1) : null; // el día "hasta" entra completo
+    const f = x=>`${String(x.getDate()).padStart(2, '0')}/${String(x.getMonth() + 1).padStart(2, '0')}${x.getFullYear() !== hoy.getFullYear() ? '/' + x.getFullYear() : ''}`;
+    const label = d && h ? `Del ${f(d)} al ${f(h)}` : (d ? `Desde el ${f(d)}` : (h ? `Hasta el ${f(h)}` : 'Todo'));
+    return { desde: d, hasta: fin, label };
+  }
   return { desde: null, hasta: null, label: 'Todo' };
+}
+// "2026-12-05" → fecha local (sin desfase de zona horaria)
+function fechaDeClave(k){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k || '');
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
 }
 function ventasDelPeriodo(p){
   const { desde, hasta } = limitesPeriodo(p);
@@ -3252,7 +3785,20 @@ function ventasDelPeriodo(p){
     return (!desde || t >= desde) && (!hasta || t < hasta);
   });
 }
-function setPeriodo(p){ periodoResumen = p; renderSummary(); }
+function setPeriodo(p){
+  periodoResumen = p;
+  if(p === 'rango' && !rangoDesde && !rangoHasta){ // primera vez: del 1 del mes hasta hoy
+    const h = new Date();
+    rangoDesde = claveDia(new Date(h.getFullYear(), h.getMonth(), 1).toISOString());
+    rangoHasta = claveDia(h.toISOString());
+  }
+  renderSummary();
+}
+function onRango(){
+  rangoDesde = document.getElementById('rangoDesde').value || '';
+  rangoHasta = document.getElementById('rangoHasta').value || '';
+  renderSummary();
+}
 
 function renderAjustes(forzar){
   const el = document.getElementById('diasAlerta');
@@ -3272,6 +3818,13 @@ function renderSummary(){
   const per = limitesPeriodo(periodoResumen);
   const vs = ventasDelPeriodo(periodoResumen);
   document.querySelectorAll('#periodoChips .chip').forEach(c=>c.classList.toggle('active', c.dataset.p === periodoResumen));
+  const rb = document.getElementById('rangoBox');
+  rb.style.display = periodoResumen === 'rango' ? '' : 'none';
+  if(periodoResumen === 'rango'){
+    const di = document.getElementById('rangoDesde'), hi = document.getElementById('rangoHasta');
+    if(document.activeElement !== di) di.value = rangoDesde;
+    if(document.activeElement !== hi) hi.value = rangoHasta;
+  }
 
   const totalRevenue = vs.reduce((a,s)=>a+s.total,0);
   const totalProfit = vs.reduce((a,s)=>a+s.ganancia,0);
@@ -3285,6 +3838,7 @@ function renderSummary(){
   const totalStockValue = products.reduce((a,p)=>a+(p.precio*p.stock),0);
   const totalStockCosto = products.reduce((a,p)=>a+((p.costo||0)*Math.max(0, p.stock)),0);
   const sinStockN = products.filter(p=>p.stock <= 0).length;
+  const conPuesto = products.filter(p=>p.enPuesto !== undefined);
   const bs = n => 'Bs ' + num2(n);
   const tarjeta = (label, valor, sub, estilo)=>`<div class="stat-card"><div class="stat-label">${label}</div><div class="stat-value"${estilo ? ` style="${estilo}"` : ''}>${valor}</div>${sub ? `<div class="stat-sub">${sub}</div>` : ''}</div>`;
 
@@ -3301,7 +3855,9 @@ function renderSummary(){
     tarjeta('Valor en stock', bs(totalStockValue), 'a precio de venta') +
     tarjeta('Por mayor en stock', bs(totalStockCosto), 'lo que costó la mercadería') +
     tarjeta('Ganancia posible', bs(totalStockValue - totalStockCosto), 'si se vende todo el stock', 'color:var(--ok)') +
-    tarjeta('Productos', String(products.length), `${sinStockN} sin stock`);
+    tarjeta('Productos', String(products.length), `${sinStockN} sin stock`) +
+    (conPuesto.length ? tarjeta('En el puesto', String(conPuesto.reduce((a, p)=>a + p.enPuesto, 0)), `${conPuesto.length} producto${conPuesto.length === 1 ? '' : 's'} con stock separado`) +
+      tarjeta('En el depósito', String(conPuesto.reduce((a, p)=>a + Math.max(0, p.stock - p.enPuesto), 0)), 'de esos mismos productos') : '');
 
   // Cuánto entró por cada método de pago (para cuadrar el QR con el banco)
   const ef = vs.filter(s=>s.pago === 'efectivo');
@@ -3387,7 +3943,8 @@ function renderSummary(){
     <div class="top-row"><span class="top-rank" style="color:var(--danger)">!</span><span class="top-name">${escapeHtml(p.nombre)}</span><span class="top-qty">${r.dias} días</span></div>
   `).join('') + (estancados.length > 15 ? masFila(estancados.length - 15) : '') : `<div class="empty-state">Ningún producto lleva ${config.diasAlerta} días o más sin venderse</div>`;
 
-  document.getElementById('btnExportar').textContent = `Descargar ventas: ${per.label}`;
+  document.getElementById('btnExportarXlsx').textContent = `Descargar Excel: ${per.label}`;
+  document.getElementById('btnExportar').textContent = `Descargar simple (CSV): ${per.label}`;
   renderAjustes();
   renderBackupInfo();
   renderUso();
@@ -3404,6 +3961,7 @@ function renderAll(){
   renderRestockPanel();
   renderBackupBanner();
   renderControl();
+  renderCierre();
 }
 
 // ---------- Exportar a Excel ----------
@@ -3456,6 +4014,420 @@ function exportVentasCsv(){
   showToast(`Exportadas ${vs.length} ventas (${per.label})`);
 }
 
+// ---------- Cierre de caja del día ----------
+// Se guarda en el registro de control (queda con quién y cuándo, y entra en los respaldos).
+let cierreAbierto = false;
+let cierreArmado = false;
+let cierreGuardando = false;
+function toggleCierre(){
+  cierreAbierto = !cierreAbierto;
+  document.getElementById('cierreCard').classList.toggle('abierto', cierreAbierto);
+  if(cierreAbierto) renderCierre();
+}
+function numCampo(id){
+  const v = document.getElementById(id).value;
+  if(String(v).trim() === '') return null;
+  const n = parseFloat(String(v).replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+}
+function cierresGuardados(){
+  return unirPorId(cambiosLog, controlPendiente).filter(e=>e.tipo === 'cierre').sort((a, b)=>String(b.fecha).localeCompare(String(a.fecha)));
+}
+// Lo que dicen las ventas de un día (ya sin las anuladas)
+function resumenDia(clave){
+  const lineas = sales.filter(s=>claveDia(s.fecha) === clave);
+  const x = sumarLineas(lineas);
+  const anu = entradasControl().filter(e=>e.tipo === 'anulacion' && claveDia(e.fecha) === clave);
+  return { ...x, anuladas: anu.length, anuladasBs: anu.reduce((a, e)=>a + (Number(e.venta && e.venta.total) || 0), 0) };
+}
+function renderCierre(forzar){
+  const card = document.getElementById('cierreCard');
+  if(!card) return;
+  const diaInp = document.getElementById('cierreDia');
+  if(!diaInp.value) diaInp.value = claveDia(new Date().toISOString());
+  if(!cierreArmado){
+    cierreArmado = true;
+    try{ const ini = localStorage.getItem('catalogo_caja_inicial'); if(ini !== null) document.getElementById('cierreInicial').value = ini; }catch(e){}
+  }
+  const dia = diaInp.value;
+  const r = resumenDia(dia);
+  const hoy = claveDia(new Date().toISOString());
+  const guardados = cierresGuardados();
+  const delDia = guardados.filter(e=>e.dia === dia);
+
+  // Etiqueta de la cabecera: cómo está el cierre del día elegido
+  const badge = document.getElementById('cierreBadge');
+  if(delDia.length){
+    const u = delDia[0];
+    const d = Number(u.diferencia) || 0;
+    badge.textContent = Math.abs(d) < 0.005 ? 'cerrado ✓ cuadra' : (d > 0 ? `cerrado · sobran Bs ${num2(d)}` : `cerrado · faltan Bs ${num2(-d)}`);
+    badge.className = 'cb ' + (Math.abs(d) < 0.005 ? 'ok' : 'alerta');
+  }else{
+    badge.textContent = dia === hoy ? 'hoy sin cerrar' : 'sin cerrar';
+    badge.className = 'cb';
+  }
+
+  document.getElementById('cierreVentas').innerHTML = r.ventas
+    ? `<div>${textoVentas(r.ventas)} · ${r.unid} unidad${r.unid === 1 ? '' : 'es'}</div>
+       <div>Efectivo cobrado: <b>${nBs(r.ef)}</b></div>
+       <div>QR cobrado: <b>${nBs(r.qr)}</b></div>
+       <div>Total vendido: <b>${nBs(r.total)}</b> · Ganancia: <b>${gananciaTxt(r.gan)}</b></div>
+       ${r.anuladas ? `<div style="color:var(--danger);">Anuladas ese día: ${r.anuladas} (Bs ${num2(r.anuladasBs)})</div>` : ''}`
+    : '<div>Ese día no hay ventas registradas.</div>';
+  actualizarCierre();
+
+  // Lista de cierres guardados
+  const lista = document.getElementById('cierreLista');
+  const html = guardados.length ? guardados.slice(0, 15).map(e=>{
+    const d = Number(e.diferencia) || 0;
+    const tag = Math.abs(d) < 0.005 ? '<span class="ctl-tag">cuadra</span>' : `<span class="ctl-tag alerta">${d > 0 ? 'sobran' : 'faltan'} Bs ${num2(Math.abs(d))}</span>`;
+    const dq = (e.qrRecibido !== null && e.qrRecibido !== undefined) ? ` · QR recibido Bs ${num2(e.qrRecibido)} de Bs ${num2(e.qrVentas)}` : '';
+    return `<div class="ctl-row">
+      <div class="ctl-top"><b>${escapeHtml(e.dia ? etiquetaDiaLarga(e.dia) : '—')}</b><span>Cerró: <b>${escapeHtml(e.quien || '—')}</b></span>${tag}<span>${fmtFechaHora(e.fecha)}</span></div>
+      <div class="ctl-sub">Debía haber Bs ${num2(e.esperado)} · contaste Bs ${num2(e.contado)}${e.cajaInicial ? ` · caja inicial Bs ${num2(e.cajaInicial)}` : ''}${e.gastos ? ` · gastos Bs ${num2(e.gastos)}` : ''}${dq}</div>
+      ${e.nota ? `<div class="ctl-sub">${escapeHtml(e.nota)}</div>` : ''}
+    </div>`;
+  }).join('') : '<div class="empty-state">Todavía no guardaste ningún cierre.</div>';
+  if(lista._h !== html){ lista._h = html; lista.innerHTML = html; }
+}
+// Recalcula cuánto debería haber y la diferencia (sin tocar lo que la persona está escribiendo)
+function actualizarCierre(){
+  const r = resumenDia(document.getElementById('cierreDia').value);
+  const inicial = numCampo('cierreInicial') || 0;
+  const gastos = numCampo('cierreGastos') || 0;
+  const contado = numCampo('cierreContado');
+  const qrRec = numCampo('cierreQr');
+  const esperado = inicial + r.ef - gastos;
+  const el = document.getElementById('cierreResultado');
+  let clase = 'cierre-res', html;
+  if(contado === null){
+    html = `Debería haber <b>${nBs(esperado)}</b> en la caja <small>(caja inicial ${nBs(inicial)} + efectivo cobrado ${nBs(r.ef)} − gastos ${nBs(gastos)})</small>Escribí cuánto efectivo contaste.`;
+  }else{
+    const dif = Math.round((contado - esperado) * 100) / 100;
+    if(Math.abs(dif) < 0.005){ clase += ' ok'; html = `✓ Cuadra: tenés ${nBs(contado)}, justo lo que debía haber.`; }
+    else if(dif > 0){ clase += ' ok'; html = `Sobran ${nBs(dif)}. Contaste ${nBs(contado)} y debía haber ${nBs(esperado)}.`; }
+    else{ clase += ' mal'; html = `Faltan ${nBs(-dif)}. Contaste ${nBs(contado)} y debía haber ${nBs(esperado)}.`; }
+    html += `<small>Debía haber = caja inicial ${nBs(inicial)} + efectivo cobrado ${nBs(r.ef)} − gastos ${nBs(gastos)}</small>`;
+  }
+  if(qrRec !== null){
+    const dq = Math.round((qrRec - r.qr) * 100) / 100;
+    html += `<small>QR: cobraste ${nBs(r.qr)} y recibiste ${nBs(qrRec)} → ${Math.abs(dq) < 0.005 ? 'cuadra ✓' : (dq > 0 ? 'sobran ' + nBs(dq) : 'faltan ' + nBs(-dq))}</small>`;
+  }
+  if(el._h !== clase + html){ el._h = clase + html; el.className = clase; el.innerHTML = html; }
+}
+async function guardarCierre(){
+  if(cierreGuardando) return;
+  const dia = document.getElementById('cierreDia').value;
+  const contado = numCampo('cierreContado');
+  if(!dia){ showToast('Elegí el día a cerrar'); return; }
+  if(contado === null){ showToast('Escribí cuánto efectivo contaste'); return; }
+  const quienEscrito = document.getElementById('cierreQuien').value.trim();
+  if(!quienEscrito){ showToast('Escribí o tocá quién cierra la caja'); return; }
+  cierreGuardando = true;
+  try{
+    const r = resumenDia(dia);
+    const inicial = numCampo('cierreInicial') || 0;
+    const gastos = numCampo('cierreGastos') || 0;
+    const qrRec = numCampo('cierreQr');
+    const esperado = inicial + r.ef - gastos;
+    const quien = nombreVendedorCanonico(quienEscrito);
+    const entrada = {
+      tipo: 'cierre', dia, quien,
+      cajaInicial: inicial, gastos, efectivoVentas: r.ef, esperado, contado,
+      diferencia: Math.round((contado - esperado) * 100) / 100,
+      qrVentas: r.qr, qrRecibido: qrRec,
+      total: r.total, porMayor: r.costo, ganancia: r.gan, ventas: r.ventas, unidades: r.unid, anuladas: r.anuladas,
+      nota: document.getElementById('cierreNota').value.trim().slice(0, 140)
+    };
+    guardarQuien(quien);
+    const ok = await registrarCambios([entrada]);
+    try{ localStorage.setItem('catalogo_caja_inicial', String(inicial)); }catch(e){}
+    ['cierreContado', 'cierreQr', 'cierreGastos', 'cierreNota'].forEach(id=>{ document.getElementById(id).value = ''; });
+    renderCierre();
+    showToast(ok === false ? 'Cierre guardado en este celular: se sube apenas vuelva la conexión' : 'Cierre de caja guardado');
+  }finally{ cierreGuardando = false; }
+}
+
+// ---------- Excel ordenado (.xlsx real, armado a mano: sin librerías ni internet) ----------
+const CRC_TABLA = (()=>{ const t = new Uint32Array(256); for(let n=0; n<256; n++){ let c = n; for(let k=0; k<8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; } return t; })();
+function crc32(bytes){ let c = 0xFFFFFFFF; for(let i=0; i<bytes.length; i++) c = CRC_TABLA[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+// Un .xlsx es un zip con archivos de texto: se arma uno "sin comprimir" (válido y abre en Excel, Google Sheets y LibreOffice)
+function armarZip(archivos){
+  const enc = new TextEncoder();
+  const partes = [], central = [];
+  let pos = 0;
+  const u16 = n=>[n & 255, (n >>> 8) & 255], u32 = n=>[n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+  const d = new Date();
+  const hora = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const fecha = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  archivos.forEach(a=>{
+    const nombre = enc.encode(a.nombre), datos = enc.encode(a.texto), crc = crc32(datos);
+    const local = new Uint8Array([0x50,0x4b,0x03,0x04, ...u16(20), ...u16(0x0800), ...u16(0), ...u16(hora), ...u16(fecha), ...u32(crc), ...u32(datos.length), ...u32(datos.length), ...u16(nombre.length), ...u16(0)]);
+    partes.push(local, nombre, datos);
+    central.push({ nombre, crc, tam: datos.length, pos, hora, fecha });
+    pos += local.length + nombre.length + datos.length;
+  });
+  let tamCentral = 0;
+  central.forEach(c=>{
+    const cab = new Uint8Array([0x50,0x4b,0x01,0x02, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(c.hora), ...u16(c.fecha), ...u32(c.crc), ...u32(c.tam), ...u32(c.tam), ...u16(c.nombre.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(c.pos)]);
+    partes.push(cab, c.nombre);
+    tamCentral += cab.length + c.nombre.length;
+  });
+  partes.push(new Uint8Array([0x50,0x4b,0x05,0x06, ...u16(0), ...u16(0), ...u16(central.length), ...u16(central.length), ...u32(tamCentral), ...u32(pos), ...u16(0)]));
+  return new Blob(partes, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function xmlEsc(s){ return String(s ?? '').replace(/[<>&"]/g, c=>({ '<':'&lt;', '>':'&gt;', '&':'&amp;', '"':'&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ''); }
+function letraCol(i){ let s = ''; i++; while(i > 0){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+// Estilos (índices que se usan en las hojas)
+const XS = { normal:0, titulo:1, sub:2, cab:3, texto:4, dinero:5, entero:6, fecha:7, hora:8, pct:9, totTexto:10, totDinero:11, totEntero:12, kpiEt:13, kpiDinero:14, kpiEntero:15, ganPos:16, textoAlt:17, dineroAlt:18, enteroAlt:19, fechaAlt:20, horaAlt:21, pctAlt:22, totPct:23, fechaHora:24 };
+function estilosXml(){
+  const f = (rgb, b, sz, it)=>`<font>${b ? '<b/>' : ''}${it ? '<i/>' : ''}<sz val="${sz || 11}"/><color rgb="${rgb}"/><name val="Calibri"/><family val="2"/></font>`;
+  const fonts = [f('FF222222'), f('FF222222', true, 16), f('FF666666', false, 10, true), f('FFFFFFFF', true, 11), f('FF222222', true), f('FF1F6B3A', true)];
+  const fill = rgb=>`<fill><patternFill patternType="solid"><fgColor rgb="${rgb}"/><bgColor indexed="64"/></patternFill></fill>`;
+  const fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>', fill('FF7A4A2A'), fill('FFF3E9DF'), fill('FFFAF6F1'), fill('FFE4EFE6')];
+  const borde = c=>`<border><left style="thin"><color rgb="${c}"/></left><right style="thin"><color rgb="${c}"/></right><top style="thin"><color rgb="${c}"/></top><bottom style="thin"><color rgb="${c}"/></bottom><diagonal/></border>`;
+  const borders = ['<border><left/><right/><top/><bottom/><diagonal/></border>', borde('FFD9CDBF'), '<border><left/><right/><top style="medium"><color rgb="FF7A4A2A"/></top><bottom style="medium"><color rgb="FF7A4A2A"/></bottom><diagonal/></border>'];
+  const numFmts = '<numFmts count="5"><numFmt numFmtId="164" formatCode="&quot;Bs &quot;#,##0.00;[Red]\\-&quot;Bs &quot;#,##0.00"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy"/><numFmt numFmtId="166" formatCode="hh:mm"/><numFmt numFmtId="167" formatCode="0.0%"/><numFmt numFmtId="168" formatCode="dd/mm/yyyy\ hh:mm"/></numFmts>';
+  const xf = (num, font, fi, bo, al)=>`<xf numFmtId="${num}" fontId="${font}" fillId="${fi}" borderId="${bo}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"${al ? ' applyAlignment="1"' : ''}>${al ? `<alignment ${al}/>` : ''}</xf>`;
+  const izq = 'horizontal="left" vertical="center" wrapText="1"', cen = 'horizontal="center" vertical="center"', der = 'horizontal="right" vertical="center"';
+  const xfs = [
+    xf(0, 0, 0, 0),                      // 0 normal
+    xf(0, 1, 0, 0, 'vertical="center"'), // 1 título
+    xf(0, 2, 0, 0),                      // 2 subtítulo
+    xf(0, 3, 2, 1, 'horizontal="center" vertical="center" wrapText="1"'), // 3 cabecera
+    xf(0, 0, 0, 1, izq),                 // 4 texto
+    xf(164, 0, 0, 1, der),               // 5 dinero
+    xf(1, 0, 0, 1, cen),                 // 6 entero
+    xf(165, 0, 0, 1, cen),               // 7 fecha
+    xf(166, 0, 0, 1, cen),               // 8 hora
+    xf(167, 0, 0, 1, der),               // 9 %
+    xf(0, 4, 3, 2, izq),                 // 10 total texto
+    xf(164, 4, 3, 2, der),               // 11 total dinero
+    xf(1, 4, 3, 2, cen),                 // 12 total entero
+    xf(0, 4, 3, 1, izq),                 // 13 KPI etiqueta
+    xf(164, 4, 5, 1, der),               // 14 KPI dinero
+    xf(1, 4, 5, 1, cen),                 // 15 KPI entero
+    xf(164, 5, 0, 1, der),               // 16 ganancia (verde)
+    xf(0, 0, 4, 1, izq),                 // 17 texto alterno
+    xf(164, 0, 4, 1, der),               // 18 dinero alterno
+    xf(1, 0, 4, 1, cen),                 // 19 entero alterno
+    xf(165, 0, 4, 1, cen),               // 20 fecha alterno
+    xf(166, 0, 4, 1, cen),               // 21 hora alterno
+    xf(167, 0, 4, 1, der),               // 22 % alterno
+    xf(167, 4, 3, 2, der),               // 23 total %
+    xf(168, 0, 0, 1, cen)                // 24 fecha y hora
+  ];
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${numFmts}<fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="${borders.length}">${borders.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+}
+// Una hoja: filas = [[celda, ...], ...]; celda = valor | { v, s, f (fórmula), t ('n' | 's') }
+function hojaXml(filas, op){
+  op = op || {};
+  const anchos = op.anchos || [];
+  const cols = anchos.length ? '<cols>' + anchos.map((w, i)=>`<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>' : '';
+  let maxCol = 0;
+  const rows = filas.map((fila, r)=>{
+    if(!fila) return '';
+    const cel = fila.map((c, i)=>{
+      if(c === null || c === undefined) return '';
+      const o = (typeof c === 'object' && !(c instanceof Date)) ? c : { v: c };
+      const ref = letraCol(i) + (r + 1);
+      if(i + 1 > maxCol) maxCol = i + 1;
+      const s = o.s !== undefined ? o.s : 0;
+      if(o.f !== undefined) return `<c r="${ref}" s="${s}"><f>${xmlEsc(o.f)}</f><v>${Number(o.v) || 0}</v></c>`;
+      if(typeof o.v === 'number' && Number.isFinite(o.v)) return `<c r="${ref}" s="${s}"><v>${o.v}</v></c>`;
+      if(o.v === '' || o.v === null || o.v === undefined) return `<c r="${ref}" s="${s}"/>`;
+      return `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(o.v)}</t></is></c>`;
+    }).join('');
+    const alto = op.altos && op.altos[r] ? ` ht="${op.altos[r]}" customHeight="1"` : '';
+    return `<row r="${r + 1}"${alto}>${cel}</row>`;
+  }).join('');
+  const ultima = 'A1:' + letraCol(Math.max(maxCol - 1, 0)) + Math.max(filas.length, 1);
+  const vista = op.congelar
+    ? `<sheetViews><sheetView workbookViewId="0" showGridLines="0"${op.activa ? ' tabSelected="1"' : ''}><pane ySplit="${op.congelar}" topLeftCell="A${op.congelar + 1}" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft"/></sheetView></sheetViews>`
+    : `<sheetViews><sheetView workbookViewId="0" showGridLines="0"${op.activa ? ' tabSelected="1"' : ''}/></sheetViews>`;
+  const filtro = op.filtro ? `<autoFilter ref="${op.filtro}"/>` : '';
+  const uni = op.unir && op.unir.length ? `<mergeCells count="${op.unir.length}">${op.unir.map(u=>`<mergeCell ref="${u}"/>`).join('')}</mergeCells>` : '';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="${ultima}"/>${vista}<sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${rows}</sheetData>${filtro}${uni}<pageMargins left="0.4" right="0.4" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="${op.horizontal ? 'landscape' : 'portrait'}" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+}
+// Fecha local → número de Excel (días desde 1899-12-30), sin desfase de zona horaria
+function serialExcel(fecha){
+  const d = new Date(fecha);
+  if(isNaN(d)) return null;
+  const dias = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1899, 11, 30)) / 86400000);
+  return { dia: dias, hora: (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400 };
+}
+function exportVentasXlsx(){
+  const per = limitesPeriodo(periodoResumen);
+  const vs = ventasDelPeriodo(periodoResumen).slice().sort((a, b)=>String(a.fecha).localeCompare(String(b.fecha)));
+  if(vs.length === 0){ showToast('No hay ventas en este periodo para exportar'); return; }
+  const btn = document.getElementById('btnExportarXlsx');
+  try{
+    const r2 = n=>Math.round((Number(n) || 0) * 100) / 100;
+    const pagoTxt = x=>x === 'efectivo' ? 'Efectivo' : (x === 'qr' ? 'QR' : 'Sin dato');
+    const anu = anuladasDelPeriodo(periodoResumen);
+    const tv = sumarLineas(vs);
+    const hoyTxt = new Date().toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short' });
+
+    // ---------- Hoja Ventas (una fila por producto vendido) ----------
+    const cabV = ['Fecha', 'Hora', 'Producto', 'Código', 'Cantidad', 'Precio unitario', 'Por mayor unitario', 'Total', 'Total por mayor', 'Ganancia', 'Vendedor', 'Pago'];
+    const filasV = [[{ v: 'Ventas del período', s: XS.titulo }], [{ v: `${per.label} · generado el ${hoyTxt}`, s: XS.sub }], null, cabV.map(t=>({ v: t, s: XS.cab }))];
+    const ini = filasV.length + 1; // primera fila de datos (1-based)
+    vs.forEach((s, i)=>{
+      const n = numerosLinea(s), f = serialExcel(s.fecha), alt = i % 2 === 1, r = ini + i;
+      filasV.push([
+        f ? { v: f.dia, s: alt ? XS.fechaAlt : XS.fecha } : { v: '—', s: alt ? XS.textoAlt : XS.texto },
+        f ? { v: f.hora, s: alt ? XS.horaAlt : XS.hora } : { v: '—', s: alt ? XS.textoAlt : XS.texto },
+        { v: s.productNombre, s: alt ? XS.textoAlt : XS.texto }, { v: s.productCodigo || '', s: alt ? XS.textoAlt : XS.texto },
+        { v: Number(s.cantidad) || 0, s: alt ? XS.enteroAlt : XS.entero },
+        { v: r2(n.precioUnit), s: alt ? XS.dineroAlt : XS.dinero }, { v: r2(n.costoUnit), s: alt ? XS.dineroAlt : XS.dinero },
+        { v: r2(n.total), s: alt ? XS.dineroAlt : XS.dinero },
+        { v: r2(n.costoTotal), f: `ROUND(E${r}*G${r},2)`, s: alt ? XS.dineroAlt : XS.dinero },
+        { v: r2(n.gan), f: `H${r}-I${r}`, s: alt ? XS.dineroAlt : XS.dinero },
+        { v: s.vendedor || '', s: alt ? XS.textoAlt : XS.texto }, { v: pagoTxt(s.pago), s: alt ? XS.textoAlt : XS.texto }
+      ]);
+    });
+    // Las fórmulas de arriba recalculan Total por mayor y Ganancia: si el costo unitario guardado no cuadra con el total, se usa el valor guardado
+    // (se pone el valor y no la fórmula en esas filas, para que Excel muestre exactamente lo registrado)
+    vs.forEach((s, i)=>{
+      const n = numerosLinea(s), fila = filasV[ini - 1 + i];
+      if(Math.abs(r2((Number(s.cantidad) || 0) * r2(n.costoUnit)) - r2(n.costoTotal)) > 0.005){
+        fila[8] = { v: r2(n.costoTotal), s: fila[8].s };
+        fila[9] = { v: r2(n.gan), s: fila[9].s };
+      }
+    });
+    const fin = ini + vs.length - 1;
+    const sub = col=>`SUBTOTAL(9,${col}${ini}:${col}${fin})`;
+    filasV.push(null);
+    filasV.push([null, null, { v: 'TOTAL', s: XS.totTexto }, { v: '', s: XS.totTexto }, { v: tv.unid, f: sub('E'), s: XS.totEntero }, { v: '', s: XS.totTexto }, { v: '', s: XS.totTexto }, { v: r2(tv.total), f: sub('H'), s: XS.totDinero }, { v: r2(tv.costo), f: sub('I'), s: XS.totDinero }, { v: r2(tv.gan), f: sub('J'), s: XS.totDinero }, { v: '', s: XS.totTexto }, { v: '', s: XS.totTexto }]);
+    const hojaVentas = hojaXml(filasV, { anchos: [12, 8, 34, 12, 10, 14, 16, 14, 16, 14, 14, 11], congelar: 4, filtro: `A4:L${fin}`, horizontal: true, unir: [] });
+
+    // ---------- Hoja Por día ----------
+    const dias = new Map();
+    vs.forEach(s=>{ const k = claveDia(s.fecha) || 'sin-fecha'; if(!dias.has(k)) dias.set(k, []); dias.get(k).push(s); });
+    const filasD = [[{ v: 'Ventas por día', s: XS.titulo }], [{ v: per.label, s: XS.sub }], null, ['Día', 'Ventas', 'Unidades', 'Efectivo', 'QR', 'Total', 'Por mayor', 'Ganancia', 'Margen'].map(t=>({ v: t, s: XS.cab }))];
+    const iniD = filasD.length + 1;
+    [...dias.keys()].sort().forEach((k, i)=>{
+      const x = sumarLineas(dias.get(k)), alt = i % 2 === 1, r = iniD + i, f = k === 'sin-fecha' ? null : fechaDeClave(k);
+      const ser = f ? serialExcel(f) : null;
+      filasD.push([
+        ser ? { v: ser.dia, s: alt ? XS.fechaAlt : XS.fecha } : { v: 'Sin fecha', s: alt ? XS.textoAlt : XS.texto },
+        { v: x.ventas, s: alt ? XS.enteroAlt : XS.entero }, { v: x.unid, s: alt ? XS.enteroAlt : XS.entero },
+        { v: r2(x.ef), s: alt ? XS.dineroAlt : XS.dinero }, { v: r2(x.qr), s: alt ? XS.dineroAlt : XS.dinero },
+        { v: r2(x.total), s: alt ? XS.dineroAlt : XS.dinero }, { v: r2(x.costo), s: alt ? XS.dineroAlt : XS.dinero },
+        { v: r2(x.gan), f: `F${r}-G${r}`, s: alt ? XS.dineroAlt : XS.dinero },
+        { v: x.total > 0 ? x.gan / x.total : 0, f: `IF(F${r}=0,0,H${r}/F${r})`, s: alt ? XS.pctAlt : XS.pct }
+      ]);
+    });
+    const finD = iniD + dias.size - 1;
+    const sd = col=>`SUM(${col}${iniD}:${col}${finD})`;
+    filasD.push(null);
+    filasD.push([{ v: 'TOTAL', s: XS.totTexto }, { v: tv.ventas, f: sd('B'), s: XS.totEntero }, { v: tv.unid, f: sd('C'), s: XS.totEntero }, { v: r2(tv.ef), f: sd('D'), s: XS.totDinero }, { v: r2(tv.qr), f: sd('E'), s: XS.totDinero }, { v: r2(tv.total), f: sd('F'), s: XS.totDinero }, { v: r2(tv.costo), f: sd('G'), s: XS.totDinero }, { v: r2(tv.gan), f: sd('H'), s: XS.totDinero }, { v: tv.total > 0 ? tv.gan / tv.total : 0, f: `IF(F${finD + 2}=0,0,H${finD + 2}/F${finD + 2})`, s: XS.totPct }]);
+    const hojaDias = hojaXml(filasD, { anchos: [14, 10, 11, 14, 14, 14, 14, 14, 11], congelar: 4, horizontal: true });
+
+    // ---------- Hoja Por producto ----------
+    const prods = new Map();
+    vs.forEach(s=>{
+      const k = s.productId || s.productNombre;
+      if(!prods.has(k)) prods.set(k, { nombre: s.productNombre, codigo: s.productCodigo || '', lineas: [] });
+      prods.get(k).lineas.push(s);
+    });
+    const listaP = [...prods.values()].map(p=>({ ...p, x: sumarLineas(p.lineas) })).sort((a, b)=>b.x.unid - a.x.unid || b.x.total - a.x.total);
+    const filasP = [[{ v: 'Ventas por producto', s: XS.titulo }], [{ v: `${per.label} · del más vendido al menos vendido`, s: XS.sub }], null, ['Producto', 'Código', 'Unidades', 'Total vendido', 'Por mayor', 'Ganancia', 'Margen'].map(t=>({ v: t, s: XS.cab }))];
+    const iniP = filasP.length + 1;
+    listaP.forEach((p, i)=>{
+      const alt = i % 2 === 1, r = iniP + i;
+      filasP.push([{ v: p.nombre, s: alt ? XS.textoAlt : XS.texto }, { v: p.codigo, s: alt ? XS.textoAlt : XS.texto }, { v: p.x.unid, s: alt ? XS.enteroAlt : XS.entero }, { v: r2(p.x.total), s: alt ? XS.dineroAlt : XS.dinero }, { v: r2(p.x.costo), s: alt ? XS.dineroAlt : XS.dinero }, { v: r2(p.x.gan), f: `D${r}-E${r}`, s: alt ? XS.dineroAlt : XS.dinero }, { v: p.x.total > 0 ? p.x.gan / p.x.total : 0, f: `IF(D${r}=0,0,F${r}/D${r})`, s: alt ? XS.pctAlt : XS.pct }]);
+    });
+    const finP = iniP + listaP.length - 1;
+    const sp = col=>`SUM(${col}${iniP}:${col}${finP})`;
+    filasP.push(null);
+    filasP.push([{ v: 'TOTAL', s: XS.totTexto }, { v: '', s: XS.totTexto }, { v: tv.unid, f: sp('C'), s: XS.totEntero }, { v: r2(tv.total), f: sp('D'), s: XS.totDinero }, { v: r2(tv.costo), f: sp('E'), s: XS.totDinero }, { v: r2(tv.gan), f: sp('F'), s: XS.totDinero }, { v: tv.total > 0 ? tv.gan / tv.total : 0, f: `IF(D${finP + 2}=0,0,F${finP + 2}/D${finP + 2})`, s: XS.totPct }]);
+    const hojaProd = hojaXml(filasP, { anchos: [38, 13, 11, 15, 15, 15, 11], congelar: 4, filtro: `A4:G${finP}` });
+
+    // ---------- Hoja Por vendedor ----------
+    const vends = new Map();
+    vs.forEach(s=>{
+      const nombre = (s.vendedor || '').trim() || 'Sin nombre';
+      const k = claveVendedor(nombre) || 'sin-nombre';
+      if(!vends.has(k)) vends.set(k, { nombre, lineas: [] });
+      vends.get(k).lineas.push(s);
+    });
+    const listaV = [...vends.values()].map(v=>({ ...v, x: sumarLineas(v.lineas) })).sort((a, b)=>b.x.total - a.x.total);
+    const filasS = [[{ v: 'Ventas por vendedor', s: XS.titulo }], [{ v: `${per.label} · quién vendió más`, s: XS.sub }], null, ['Vendedor', 'Ventas', 'Unidades', 'Efectivo', 'QR', 'Total vendido', 'Ganancia', '% del total'].map(t=>({ v: t, s: XS.cab }))];
+    const iniS = filasS.length + 1, finS = iniS + listaV.length - 1;
+    listaV.forEach((v, i)=>{
+      const alt = i % 2 === 1, r = iniS + i;
+      filasS.push([{ v: v.nombre, s: alt ? XS.textoAlt : XS.texto }, { v: v.x.ventas, s: alt ? XS.enteroAlt : XS.entero }, { v: v.x.unid, s: alt ? XS.enteroAlt : XS.entero }, { v: r2(v.x.ef), s: alt ? XS.dineroAlt : XS.dinero }, { v: r2(v.x.qr), s: alt ? XS.dineroAlt : XS.dinero }, { v: r2(v.x.total), s: alt ? XS.dineroAlt : XS.dinero }, { v: r2(v.x.gan), s: alt ? XS.dineroAlt : XS.dinero }, { v: tv.total > 0 ? v.x.total / tv.total : 0, f: `IF(F${finS + 2}=0,0,F${r}/F${finS + 2})`, s: alt ? XS.pctAlt : XS.pct }]);
+    });
+    const ss = col=>`SUM(${col}${iniS}:${col}${finS})`;
+    filasS.push(null);
+    filasS.push([{ v: 'TOTAL', s: XS.totTexto }, { v: listaV.reduce((a, v)=>a + v.x.ventas, 0), f: ss('B'), s: XS.totEntero }, { v: tv.unid, f: ss('C'), s: XS.totEntero }, { v: r2(tv.ef), f: ss('D'), s: XS.totDinero }, { v: r2(tv.qr), f: ss('E'), s: XS.totDinero }, { v: r2(tv.total), f: ss('F'), s: XS.totDinero }, { v: r2(tv.gan), f: ss('G'), s: XS.totDinero }, { v: tv.total > 0 ? 1 : 0, f: ss('H'), s: XS.totPct }]);
+    const hojaVend = hojaXml(filasS, { anchos: [24, 10, 11, 14, 14, 15, 15, 12], congelar: 4 });
+
+    // ---------- Hoja Anuladas ----------
+    const filasA = [[{ v: 'Ventas anuladas', s: XS.titulo }], [{ v: `${per.label} · no se cuentan en los totales`, s: XS.sub }], null, ['Fecha de la venta', 'Anulada el', 'Producto', 'Cantidad', 'Total', 'Anulada por', 'Motivo'].map(t=>({ v: t, s: XS.cab }))];
+    anu.slice().sort((a, b)=>String(a.fecha).localeCompare(String(b.fecha))).forEach((e, i)=>{
+      const v = e.venta || {}, alt = i % 2 === 1;
+      const fv = serialExcel(v.fecha), fa = serialExcel(e.fecha);
+      filasA.push([
+        fv ? { v: fv.dia + fv.hora, s: XS.fechaHora } : { v: '—', s: XS.texto },
+        fa ? { v: fa.dia + fa.hora, s: XS.fechaHora } : { v: '—', s: XS.texto },
+        { v: v.productNombre || '', s: alt ? XS.textoAlt : XS.texto }, { v: Number(v.cantidad) || 0, s: alt ? XS.enteroAlt : XS.entero },
+        { v: r2(v.total), s: alt ? XS.dineroAlt : XS.dinero }, { v: e.quien || '', s: alt ? XS.textoAlt : XS.texto }, { v: e.motivo || '', s: alt ? XS.textoAlt : XS.texto }
+      ]);
+    });
+    if(!anu.length) filasA.push([{ v: 'No se anuló ninguna venta en este período.', s: XS.texto }]);
+    const hojaAnu = hojaXml(filasA, { anchos: [18, 18, 34, 10, 14, 16, 34], congelar: 4, horizontal: true });
+
+    // ---------- Hoja Resumen (la primera que se ve) ----------
+    const kpi = (et, valor, estilo, f)=>[{ v: et, s: XS.kpiEt }, f ? { v: valor, f, s: estilo } : { v: valor, s: estilo }];
+    const filasR = [
+      [{ v: 'Resumen de ventas', s: XS.titulo }],
+      [{ v: `${per.label} · generado el ${hoyTxt}`, s: XS.sub }],
+      null,
+      ...[
+        kpi('Total vendido', r2(tv.total), XS.kpiDinero, `Ventas!H${fin + 2}`),
+        kpi('Por mayor (capital)', r2(tv.costo), XS.kpiDinero, `Ventas!I${fin + 2}`),
+        kpi('Ganancia', r2(tv.gan), XS.kpiDinero, `Ventas!J${fin + 2}`),
+        kpi('Cobrado en efectivo', r2(tv.ef), XS.kpiDinero),
+        kpi('Cobrado por QR', r2(tv.qr), XS.kpiDinero),
+        kpi('Cantidad de ventas', tv.ventas, XS.kpiEntero),
+        kpi('Unidades vendidas', tv.unid, XS.kpiEntero, `Ventas!E${fin + 2}`),
+        kpi('Ventas anuladas', anu.length, XS.kpiEntero)
+      ],
+      null,
+      [{ v: 'Hojas de este archivo', s: XS.sub }],
+      [{ v: 'Ventas: cada producto vendido, con filtros en los títulos', s: XS.sub }],
+      [{ v: 'Por día · Por producto · Por vendedor · Anuladas', s: XS.sub }]
+    ];
+    const hojaRes = hojaXml(filasR, { anchos: [30, 22], activa: true, altos: { 0: 26 } });
+
+    const hojas = [['Resumen', hojaRes], ['Ventas', hojaVentas], ['Por día', hojaDias], ['Por producto', hojaProd], ['Por vendedor', hojaVend], ['Anuladas', hojaAnu]];
+    const NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+    const archivos = [
+      { nombre: '[Content_Types].xml', texto: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${hojas.map((h, i)=>`<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>` },
+      { nombre: '_rels/.rels', texto: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { nombre: 'xl/workbook.xml', texto: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook ${NS}><bookViews><workbookView activeTab="0"/></bookViews><sheets>${hojas.map((h, i)=>`<sheet name="${xmlEsc(h[0])}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">Ventas!$A$4:$L$${fin}</definedName><definedName name="_xlnm._FilterDatabase" localSheetId="3" hidden="1">'Por producto'!$A$4:$G$${finP}</definedName></definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>` },
+      { nombre: 'xl/_rels/workbook.xml.rels', texto: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${hojas.map((h, i)=>`<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${hojas.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+      { nombre: 'xl/styles.xml', texto: estilosXml() },
+      ...hojas.map((h, i)=>({ nombre: `xl/worksheets/sheet${i + 1}.xml`, texto: h[1] }))
+    ];
+    const blob = armarZip(archivos);
+    const d = new Date(), p2 = n=>String(n).padStart(2, '0');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ventas-${periodoResumen}-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 10000);
+    showToast(`Excel listo: ${tv.ventas} ventas (${per.label})`);
+  }catch(e){
+    showToast('No se pudo armar el Excel. Probá con "Descargar simple (CSV)".');
+  }
+}
+
 // ---------- Aviso de respaldo ----------
 function renderBackupBanner(){
   const el = document.getElementById('backupBanner');
@@ -3466,9 +4438,8 @@ function renderBackupBanner(){
     const msg = d === null ? 'Todavía no hay ningún respaldo registrado.' : `Hace ${d} días que no guardás un respaldo.`;
     html = `<div class="backup-banner"><span>${msg} Guardá uno para no perder tus datos.</span><button class="btn btn-primary" onclick="exportBackup()">Guardar respaldo</button></div>`;
   }
-  const uso = bytesVentas() / LIMITE_BYTES;
-  if(uso >= 0.8){
-    html += `<div class="backup-banner"><span>Las ventas ya usan el ${Math.round(uso * 100)}% del espacio disponible. Conviene archivar las más viejas antes de que se llene (pedile a Claude esa mejora).</span></div>`;
+  if(almacenInfo && almacenInfo.pct >= 80){
+    html += `<div class="backup-banner"><span>Ya usaste el ${Math.round(almacenInfo.pct)}% del espacio gratis (1 GB). Conviene dejar de subir fotos y avisarle a Claude antes de que se llene.</span></div>`;
   }
   if(el.dataset.html === html) return; // si no cambió, no se toca (así no se pierde un toque al botón)
   el.dataset.html = html;
@@ -3543,7 +4514,7 @@ async function exportBackup(sinFotosOk){
       ventas: sales,
       anuladas: unirPorId(anuladas, cambiosLog.filter(e=>e.tipo === 'anulacion')),
       cambios: cambiosLog.filter(e=>e.tipo !== 'anulacion'),
-      ajustes: { diasAlerta: config.diasAlerta }
+      ajustes: { diasAlerta: config.diasAlerta, vendedores: (config.vendedores || []).slice() }
     };
     const texto = JSON.stringify(data);
 
@@ -3645,6 +4616,8 @@ function normalizarRespaldo(d){
     p.precio = Math.max(0, numOr(raw.precio, 0));
     p.costo = Math.max(0, numOr(raw.costo, 0));
     p.stock = Math.max(0, Math.round(numOr(raw.stock, 0)));
+    const puestoR = Math.round(numOr(raw.enPuesto, NaN));
+    if(raw.enPuesto !== undefined && raw.enPuesto !== null && raw.enPuesto !== '' && Number.isFinite(puestoR) && puestoR >= 0) p.enPuesto = Math.min(puestoR, p.stock); else delete p.enPuesto;
     if(typeof raw.imagen === 'string' && raw.imagen !== ''){
       if(IMG_OK.test(raw.imagen)) p.imagen = raw.imagen;
       else{ p.imagen = ''; fotosDescartadas++; }
@@ -3712,17 +4685,18 @@ function normalizarRespaldo(d){
     ventas.push(v);
   }
 
-  let diasAlerta = null;
+  let diasAlerta = null, vendedoresR = null;
   if(d.ajustes && typeof d.ajustes === 'object'){
     const n = parseInt(d.ajustes.diasAlerta);
     if(n >= 1 && n <= 365) diasAlerta = n;
+    if(Array.isArray(d.ajustes.vendedores)){ const l = limpiarVendedores(d.ajustes.vendedores); if(l.length) vendedoresR = l; }
   }
   const c = (d.conteo && typeof d.conteo === 'object') ? d.conteo : null;
   const anuladasR = (Array.isArray(d.anuladas) ? d.anuladas : []).map(limpiarEntradaControl).filter(Boolean);
   const cambiosR = (Array.isArray(d.cambios) ? d.cambios : []).map(limpiarEntradaControl).filter(Boolean);
   return {
     ok: true,
-    productos, ventas, diasAlerta, anuladas: anuladasR, cambios: cambiosR,
+    productos, ventas, diasAlerta, vendedores: vendedoresR, anuladas: anuladasR, cambios: cambiosR,
     fecha: fechaResp,
     appVersion: textoOr(d.appVersion, ''),
     versionArchivo: Number(d.version) || 1,
@@ -3825,7 +4799,8 @@ async function restoreBackup(norm){
     sales = norm.ventas;
     const anuladasAntes = anuladas;
     anuladas = unirPorId(anuladas, norm.anuladas); // el registro de anulaciones nunca se pierde al restaurar
-    if(!(await saveSales())){ sales = ventasAntes; anuladas = anuladasAntes; throw new Error('no se pudieron guardar las ventas'); }
+    vigiladas.clear(); stockVig.clear();
+    if(!(await saveSales({ reemplazar: true }))){ sales = ventasAntes; anuladas = anuladasAntes; throw new Error('no se pudieron guardar las ventas'); }
 
     // 2) Fotos: cada bloque se escribe una vez. Mientras tanto la cuenta de bloques cubre también los viejos.
     imageShards = {}; knownImages = {}; shardRetryAt = {}; falloLectura = {};
@@ -3865,6 +4840,7 @@ async function restoreBackup(norm){
     try{ await saveShardMeta(); }catch(e){ /* una cuenta de más no hace daño */ }
     const cambios = {};
     if(norm.diasAlerta) cambios.diasAlerta = norm.diasAlerta;
+    if(norm.vendedores) cambios.vendedores = norm.vendedores;
     if(norm.fecha) cambios.ultimoRespaldo = norm.fecha; // estos datos son justo los de ese respaldo
     if(Object.keys(cambios).length) await updateConfig(cambios);
 
