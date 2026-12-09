@@ -374,6 +374,42 @@
     border-bottom:1px solid var(--line);
   }
   .cart-summary-row:last-of-type{ border-bottom:none; }
+
+  /* ===== v1.13: Vender ===== */
+  .rapidos-tit{ font-family:var(--font-display); font-weight:700; font-size:1rem; margin:14px 0 8px; }
+  .rapidos-tit small{ font-family:var(--font-mono); font-weight:400; font-size:0.68rem; color:var(--text-dim); margin-left:6px; }
+  .rapidos{ display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; -webkit-overflow-scrolling:touch; }
+  .rapido{ flex:none; width:96px; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:6px; text-align:left; cursor:pointer; color:inherit; font:inherit; }
+  .rapido:active{ border-color:var(--copper); }
+  .rp-thumb{ width:100%; height:80px; border-radius:6px; background:var(--surface2); overflow:hidden; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:0.52rem; color:var(--text-dim); }
+  .rp-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .rp-cod{ font-family:var(--font-mono); font-size:0.7rem; font-weight:700; color:var(--copper); margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rp-nom{ font-size:0.74rem; line-height:1.2; height:2.4em; overflow:hidden; }
+  .rp-pre{ font-family:var(--font-mono); font-size:0.78rem; font-weight:700; margin-top:2px; }
+  .search-result-cod{ font-family:var(--font-mono); font-size:0.74rem; font-weight:700; color:var(--copper); }
+  .cart-item{ display:flex; flex-direction:column; align-items:stretch; gap:10px; }
+  .ci-top{ display:flex; gap:10px; align-items:flex-start; }
+  .ci-thumb{ width:52px; height:52px; border-radius:6px; background:var(--surface2); flex:none; overflow:hidden; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:0.5rem; color:var(--text-dim); text-align:center; }
+  .ci-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .ci-info{ flex:1; min-width:0; }
+  .ci-ctrl{ display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; }
+  .ci-lab{ display:block; font-family:var(--font-mono); font-size:0.62rem; color:var(--text-dim); text-transform:uppercase; margin-bottom:4px; }
+  .ci-stepper{ display:flex; align-items:stretch; }
+  .ci-stepper button{ width:44px; border:1px solid var(--line); background:var(--surface2); color:var(--text); font-size:1.3rem; cursor:pointer; }
+  .ci-stepper button:first-child{ border-radius:7px 0 0 7px; }
+  .ci-stepper button:last-child{ border-radius:0 7px 7px 0; }
+  .ci-stepper input{ width:54px; text-align:center; border-radius:0; font-size:1rem; padding:8px 4px; }
+  .ci-price input{ width:92px; font-size:1rem; padding:8px; }
+  .ci-sub{ margin-left:auto; text-align:right; }
+  .ci-sub b{ font-family:var(--font-mono); font-size:1.05rem; }
+  .ci-aviso{ font-size:0.78rem; color:var(--danger); }
+  .cart-item-remove{ font-size:1.25rem; min-width:44px; min-height:44px; }
+  .cart-summary-row.total-grande{ padding:12px 2px; align-items:center; font-size:1.05rem; font-weight:700; }
+  .cart-summary-row.total-grande .mono{ font-size:1.7rem; color:var(--copper); }
+  .vuelto{ margin-top:8px; font-size:1.05rem; font-weight:700; }
+  .vuelto.ok{ color:var(--ok); }
+  .vuelto.mal{ color:var(--danger); }
+  .btn-vaciar{ width:100%; margin-top:8px; }
   label{
     display:block;
     font-family:var(--font-mono);
@@ -853,6 +889,7 @@
         <label>Buscar producto (nombre, categoría o código)</label>
         <input type="text" id="ventaSearch" placeholder="Ej: moto, gooseneck, HB-1003…" oninput="ventaMostrar=30; renderVentaSearch()" autocomplete="off">
       </div>
+      <div id="ventaRapidos"></div>
       <div id="searchResults" class="search-results"></div>
 
       <div id="cartSection" style="margin-top:22px;">
@@ -861,8 +898,8 @@
         <div id="cartItems"></div>
 
         <div id="cartSummary" style="display:none;">
-          <div class="cart-summary-row">
-            <span>Total venta</span><span class="mono" id="cartTotalVenta">Bs 0.00</span>
+          <div class="cart-summary-row total-grande">
+            <span>Total a cobrar</span><span class="mono" id="cartTotalVenta">Bs 0.00</span>
           </div>
           <div class="cart-summary-row">
             <span>Total por mayor</span><span class="mono" id="cartTotalCosto">Bs 0.00</span>
@@ -879,6 +916,12 @@
             </div>
           </div>
 
+          <div class="field" id="recibidoField" style="display:none;">
+            <label>Cliente paga con (opcional, para calcular el vuelto)</label>
+            <input type="number" inputmode="decimal" step="any" min="0" id="cartRecibido" placeholder="Ej: 100" oninput="renderVuelto()">
+            <div class="vuelto" id="cartVuelto"></div>
+          </div>
+
           <div class="field">
             <label>Vendido por</label>
             <input type="text" id="ventaVendedor" list="vendedoresLista" autocomplete="off" placeholder="Tocá un nombre o escribí uno" oninput="renderQuienChips()">
@@ -887,6 +930,7 @@
           </div>
 
           <button class="btn btn-primary" style="width:100%; padding:13px; margin-top:6px;" onclick="registerSale()">Registrar venta</button>
+          <button type="button" class="btn btn-ghost btn-vaciar" onclick="vaciarVenta()">Vaciar la venta actual</button>
         </div>
       </div>
 
@@ -1445,7 +1489,7 @@ let registrandoVenta = false;   // evita registrar la misma venta dos veces con 
 let guardandoProducto = false; // evita que un doble toque en "Guardar" cree el producto dos veces
 let procesandoImagen = null;   // promesa mientras se prepara la foto elegida
 let imgToken = 0;              // cambia al abrir/cerrar el formulario: una foto que llega tarde no se aplica a otro producto
-const VERSION = '1.12-firebase';
+const VERSION = '1.13-firebase';
 
 const esperar = ms => new Promise(r=>setTimeout(r, ms));
 // Deja que la pantalla se repinte (barra de avance) sin colgarse si la pestaña está en segundo plano
@@ -3023,10 +3067,36 @@ function agregarDesdeImagen(){
 
 function mostrarMasResultados(){ ventaMostrar += 30; renderVentaSearch(); }
 
+// Los productos que más se vendieron en los últimos 30 días, a un toque
+function renderRapidos(mostrar){
+  const el = document.getElementById('ventaRapidos');
+  if(!el) return;
+  if(!mostrar){ el.innerHTML = ''; return; }
+  const desde = Date.now() - 30 * 86400000;
+  const cant = new Map();
+  sales.forEach(s=>{
+    if(!s.productId) return;
+    const f = new Date(s.fecha).getTime();
+    if(!(f >= desde)) return;
+    cant.set(s.productId, (cant.get(s.productId) || 0) + (Number(s.cantidad) || 0));
+  });
+  const top = [...cant.entries()].sort((a, b)=>b[1] - a[1])
+    .map(([id])=>products.find(p=>p.id === id)).filter(p=>p && p.stock > 0).slice(0, 8);
+  if(!top.length){ el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="rapidos-tit">Más vendidos<small>últimos 30 días · tocá para agregar</small></div><div class="rapidos">` +
+    top.map(p=>`<button type="button" class="rapido" onclick="addToCart('${escapeAttr(p.id)}')">
+      <div class="rp-thumb">${p.imagen ? `<img data-pid="${escapeAttr(p.id)}" alt="" decoding="async">` : 'sin foto'}</div>
+      <div class="rp-cod">${p.codigo ? escapeHtml(p.codigo) : 'sin código'}</div>
+      <div class="rp-nom">${escapeHtml(p.nombre)}</div>
+      <div class="rp-pre">Bs ${Number(p.precio).toFixed(2)}</div></button>`).join('') + '</div>';
+  const porId = new Map(top.filter(p=>p.imagen).map(p=>[p.id, p.imagen]));
+  el.querySelectorAll('img[data-pid]').forEach(im=>{ const src = porId.get(im.dataset.pid); if(src) im.src = src; });
+}
 function renderVentaSearch(){
   const searchEl = document.getElementById('ventaSearch');
   if(!searchEl) return; // la vista todavía no está en el DOM
   const query = searchEl.value;
+  renderRapidos(!query.trim());
   const results = searchProducts(query);
   const container = document.getElementById('searchResults');
 
@@ -3046,8 +3116,9 @@ function renderVentaSearch(){
       <div class="search-result-row ${outOfStock ? 'out-of-stock' : ''}" onclick="${outOfStock ? '' : `addToCart('${p.id}')`}">
         <div class="search-result-thumb${p.imagen ? ' zoomable' : ''}" ${p.imagen ? `onclick="event.stopPropagation(); verImagen('${p.id}','ventas')" title="Ver foto grande"` : ''}>${thumb}</div>
         <div class="search-result-info">
+          ${p.codigo ? `<div class="search-result-cod">${escapeHtml(p.codigo)}</div>` : ''}
           <div class="search-result-name">${escapeHtml(p.nombre)}</div>
-          <div class="search-result-meta">${p.codigo ? escapeHtml(p.codigo)+' · ' : ''}${escapeHtml(p.categoria||'General')} · ${outOfStock ? 'sin stock' : p.stock+' en stock' + (p.enPuesto !== undefined ? ' (puesto ' + p.enPuesto + ')' : '')}</div>
+          <div class="search-result-meta">${escapeHtml(p.categoria||'General')} · ${outOfStock ? 'sin stock' : p.stock+' en stock' + (p.enPuesto !== undefined ? ' (puesto ' + p.enPuesto + ')' : '')}</div>
         </div>
         <div class="search-result-price mono">Bs ${Number(p.precio).toFixed(2)}</div>
         <div class="search-result-add">${outOfStock ? '—' : '+ Agregar'}</div>
@@ -3112,29 +3183,71 @@ function renderCart(){
     emptyEl.style.display = 'block';
     summaryEl.style.display = 'none';
     cartPago = null; // el próximo cliente empieza sin método elegido
+    document.getElementById('cartRecibido').value = '';
     renderPagoToggle();
+    renderVuelto();
     return;
   }
   emptyEl.style.display = 'none';
   summaryEl.style.display = 'block';
 
-  itemsEl.innerHTML = cart.map(c=>`
+  const imgs = new Map(products.filter(p=>p.imagen).map(p=>[p.id, p.imagen]));
+  itemsEl.innerHTML = cart.map(c=>{
+    const pid = escapeAttr(c.productId);
+    return `
     <div class="cart-item">
-      <div>
-        <div class="cart-item-name">${escapeHtml(c.nombre)}</div>
-        <div class="cart-item-meta">${c.codigo ? escapeHtml(c.codigo)+' · ' : ''}stock: ${c.stockDisponible}</div>
+      <div class="ci-top">
+        <div class="ci-thumb">${imgs.has(c.productId) ? `<img data-pid="${pid}" alt="" decoding="async">` : 'sin foto'}</div>
+        <div class="ci-info">
+          ${c.codigo ? `<div class="pr-cod">${escapeHtml(c.codigo)}</div>` : ''}
+          <div class="cart-item-name">${escapeHtml(c.nombre)}</div>
+          <div class="cart-item-meta">stock: ${c.stockDisponible}</div>
+        </div>
+        <button class="cart-item-remove" title="Sacar de la venta" onclick="removeFromCart('${pid}')">✕</button>
       </div>
-      <input type="number" min="1" max="${c.stockDisponible}" value="${c.cantidad}" onchange="updateCartField('${c.productId}','cantidad',this.value)">
-      <input type="number" step="0.5" value="${c.precio}" onchange="updateCartField('${c.productId}','precio',this.value)">
-      <button class="cart-item-remove" onclick="removeFromCart('${c.productId}')">✕</button>
-    </div>
-  `).join('');
+      <div class="ci-ctrl">
+        <div class="ci-qty"><span class="ci-lab">Cantidad</span>
+          <div class="ci-stepper"><button type="button" aria-label="Menos" onclick="stepCart('${pid}', -1)">−</button><input type="number" inputmode="numeric" min="1" max="${c.stockDisponible}" value="${c.cantidad}" onchange="updateCartField('${pid}','cantidad',this.value)"><button type="button" aria-label="Más" onclick="stepCart('${pid}', 1)">+</button></div></div>
+        <div class="ci-price"><span class="ci-lab">Precio c/u (Bs)</span><input type="number" inputmode="decimal" step="0.5" value="${c.precio}" onchange="updateCartField('${pid}','precio',this.value)"></div>
+        <div class="ci-sub"><span class="ci-lab">Subtotal</span><b>Bs ${(c.cantidad * c.precio).toFixed(2)}</b></div>
+      </div>
+      ${(c.precio > 0 && c.precio < c.costo) ? `<div class="ci-aviso">Ojo: está por debajo de lo que te costó por mayor (Bs ${Number(c.costo).toFixed(2)})</div>` : ''}
+    </div>`;
+  }).join('');
+  itemsEl.querySelectorAll('img[data-pid]').forEach(im=>{ const src = imgs.get(im.dataset.pid); if(src) im.src = src; });
 
   const totalVenta = cart.reduce((a,c)=>a + c.cantidad*c.precio, 0);
   const totalCosto = cart.reduce((a,c)=>a + c.cantidad*c.costo, 0);
   document.getElementById('cartTotalVenta').textContent = `Bs ${totalVenta.toFixed(2)}`;
   document.getElementById('cartTotalCosto').textContent = `Bs ${totalCosto.toFixed(2)}`;
   document.getElementById('cartTotalGanancia').textContent = `Bs ${(totalVenta-totalCosto).toFixed(2)}`;
+  renderVuelto();
+}
+function stepCart(productId, d){
+  const item = cart.find(c=>c.productId === productId);
+  if(!item) return;
+  if(item.cantidad + d < 1){ // llegar a 0 pregunta si se saca el producto
+    showConfirm(`¿Sacar "${item.nombre}" de la venta?`, ()=>removeFromCart(productId), 'Sacar', { titulo: 'Sacar producto' });
+    return;
+  }
+  updateCartField(productId, 'cantidad', item.cantidad + d);
+}
+// Calculadora de vuelto (solo para efectivo; no se guarda, es para no hacer cuentas de cabeza)
+function renderVuelto(){
+  const campo = document.getElementById('recibidoField');
+  if(!campo) return;
+  campo.style.display = (cart.length && cartPago === 'efectivo') ? '' : 'none';
+  const out = document.getElementById('cartVuelto');
+  const v = parseFloat(String(document.getElementById('cartRecibido').value).replace(',', '.'));
+  const total = Math.round(cart.reduce((a, c)=>a + c.cantidad * c.precio, 0) * 100) / 100;
+  if(!(v > 0) || campo.style.display === 'none'){ out.textContent = ''; out.className = 'vuelto'; return; }
+  const dif = Math.round((v - total) * 100) / 100;
+  if(dif >= 0){ out.className = 'vuelto ok'; out.textContent = dif === 0 ? 'Justo, sin vuelto' : `Vuelto: Bs ${dif.toFixed(2)}`; }
+  else{ out.className = 'vuelto mal'; out.textContent = `Faltan Bs ${(-dif).toFixed(2)}`; }
+}
+function vaciarVenta(){
+  if(!cart.length) return;
+  showConfirm('¿Vaciar la venta actual? Se sacan todos los productos que agregaste.', ()=>{ cart = []; renderCart(); }, 'Vaciar', { titulo: 'Vaciar la venta' });
 }
 
 async function registerSale(forzar){
@@ -3250,7 +3363,7 @@ async function registrarVentaInterno(forzar){
     : `Venta registrada: Bs ${totalVenta.toFixed(2)}. El stock se actualiza apenas vuelva la conexión.`);
 }
 
-function setPago(m){ cartPago = m; renderPagoToggle(); }
+function setPago(m){ cartPago = m; renderPagoToggle(); renderVuelto(); }
 function renderPagoToggle(){
   const e = document.getElementById('payEfectivo');
   const q = document.getElementById('payQr');
