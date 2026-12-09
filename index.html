@@ -780,6 +780,36 @@
   .top-row.prod .top-qty{ text-align:right; white-space:nowrap; max-width:34%; }
   .lista-mas{ display:flex; gap:8px; flex-wrap:wrap; margin-top:2px; }
   .lista-mas .btn{ flex:1; min-width:150px; padding:11px 12px; font-size:0.84rem; }
+  .chart-card{ background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 14px 12px; margin-bottom:14px; position:relative; }
+  .chart-tit{ font-family:var(--font-display); font-weight:700; font-size:1.08rem; }
+  .chart-sub{ color:var(--text-dim); font-size:0.8rem; margin:2px 0 6px; line-height:1.45; }
+  .chart-leg{ display:flex; gap:14px; flex-wrap:wrap; font-size:0.8rem; margin:8px 0 4px; }
+  .chart-leg i, .chart-tip .sw{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  .chart-svg{ width:100%; height:auto; display:block; }
+  .chart-svg text{ fill:var(--text-dim); font-family:var(--font-mono); font-size:9px; }
+  .chart-svg text.val{ fill:var(--text); font-weight:700; }
+  .chart-svg .grid{ stroke:var(--line); stroke-width:1; }
+  .chart-svg .hit{ fill:transparent; cursor:pointer; outline:none; }
+  .chart-svg .hit:hover, .chart-svg .hit:focus{ fill:rgba(255,255,255,0.07); }
+  .chart-tip{ position:absolute; z-index:5; pointer-events:none; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:0.78rem; line-height:1.5; box-shadow:0 4px 14px rgba(0,0,0,0.45); min-width:158px; display:none; }
+  .chart-tip b{ font-family:var(--font-mono); }
+  .chart-tabla summary{ cursor:pointer; color:var(--text-dim); font-size:0.8rem; margin-top:10px; padding:6px 0; }
+  .chart-tabla table{ width:100%; border-collapse:collapse; font-size:0.76rem; margin-top:4px; }
+  .chart-tabla th, .chart-tabla td{ padding:5px 4px; border-bottom:1px solid var(--line); text-align:right; font-family:var(--font-mono); }
+  .chart-tabla th:first-child, .chart-tabla td:first-child{ text-align:left; }
+  .chart-tabla th{ color:var(--text-dim); font-weight:400; }
+  .pay-bar{ display:flex; gap:2px; height:24px; margin:12px 0 10px; }
+  .pay-bar > span{ display:block; height:100%; min-width:4px; }
+  .pay-bar > span:first-child{ border-radius:5px 0 0 5px; }
+  .pay-bar > span:last-child{ border-radius:0 5px 5px 0; }
+  .pay-bar > span:only-child{ border-radius:5px; }
+  .pay-rows .prw{ display:flex; justify-content:space-between; gap:10px; font-size:0.9rem; padding:5px 0; border-bottom:1px solid var(--line); }
+  .pay-rows .prw:last-child{ border-bottom:none; }
+  .pay-rows .prw b{ font-family:var(--font-mono); }
+  .cmp{ display:block; font-size:0.74rem; margin-top:3px; line-height:1.3; }
+  .cmp.up{ color:var(--ok); }
+  .cmp.down{ color:var(--danger); }
+  .cmp.igual{ color:var(--text-dim); }
   /* Medidor de espacio */
   .meter{ height:12px; border-radius:999px; background:var(--surface2); overflow:hidden; margin:8px 0; border:1px solid var(--line); }
   .meter > span{ display:block; height:100%; background:var(--ok); min-width:2px; }
@@ -1050,6 +1080,12 @@
       </div>
       <div class="stats-row" id="summaryStats"></div>
       <div class="stats-row" id="pagoStats" style="margin-top:-14px;"></div>
+      <div id="graficos">
+        <div class="sec-title">Gráficos</div>
+        <div class="chart-card" id="chartTiempo"></div>
+        <div class="chart-card" id="chartHoras"></div>
+        <div class="chart-card" id="chartPago"></div>
+      </div>
       <div class="sec-title">Inventario ahora</div>
       <div class="stats-row" id="stockStats"></div>
       <div class="two-col">
@@ -1069,7 +1105,7 @@
           <div class="top-products" id="topGanancia"></div>
         </div>
         <div id="porDiaWrap">
-          <div class="sec-title">Ventas por día</div>
+          <div class="sec-title">Detalle día por día</div>
           <div id="porDiaResumen" class="stat-sub" style="margin:0 0 8px;"></div>
           <div class="top-products" id="porDia"></div>
         </div>
@@ -1489,7 +1525,7 @@ let registrandoVenta = false;   // evita registrar la misma venta dos veces con 
 let guardandoProducto = false; // evita que un doble toque en "Guardar" cree el producto dos veces
 let procesandoImagen = null;   // promesa mientras se prepara la foto elegida
 let imgToken = 0;              // cambia al abrir/cerrar el formulario: una foto que llega tarde no se aplica a otro producto
-const VERSION = '1.13-firebase';
+const VERSION = '1.14-firebase';
 
 const esperar = ms => new Promise(r=>setTimeout(r, ms));
 // Deja que la pantalla se repinte (barra de avance) sin colgarse si la pestaña está en segundo plano
@@ -3976,6 +4012,200 @@ function menosLista(id){
   L.mostrar = L.inicial; pintarLista(id);
   const el = document.getElementById(id); if(el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
 }
+// ---------- Gráficos del Resumen (dibujados a mano en SVG: sin librerías, sin internet) ----------
+// Colores del gráfico: azul (por mayor / efectivo), verde (ganancia), naranja (QR). Probados para daltónicos sobre fondo oscuro.
+const CH = { cap: '#338ced', gan: '#0aac23', ef: '#338ced', qr: '#e76624', sin: '#8a8a8a', uno: '#c97c4c' };
+const chartDatos = new Map();
+function pasoLindo(x){ const e = Math.pow(10, Math.floor(Math.log10(x))); const f = x / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e; }
+function fmtEje(v, paso){ if(v >= 10000) return (Math.round(v / 100) / 10) + 'K'; return paso < 1 ? v.toFixed(1) : String(Math.round(v)); }
+function diaCorto(k){ const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-BO', { weekday: 'short' }).replace('.', '') + ' ' + d; }
+function nombreMesCorto(y, m){ return new Date(y, m, 1).toLocaleDateString('es-BO', { month: 'short' }).replace('.', ''); }
+function tablaGrafico(cab, filas){
+  if(!filas.length) return '';
+  return `<details class="chart-tabla"><summary>Ver como tabla</summary><table><thead><tr>${cab.map(c=>`<th>${escapeHtml(c)}</th>`).join('')}</tr></thead><tbody>${filas.map(f=>`<tr>${f.map(c=>`<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`;
+}
+// Columnas apiladas (de abajo hacia arriba), 4 px redondeado arriba, 2 px de aire entre tramos
+function svgColumnas(id, cubos, opciones){
+  const W = 360, H = 190, L = 36, R = 6, T = 16, B = 24, n = cubos.length;
+  const pw = W - L - R, ph = H - T - B, band = pw / n;
+  const max = Math.max(...cubos.map(c=>c.total), 0);
+  const paso = pasoLindo(Math.max(max, 1) / 4);
+  const tope = Math.max(paso, Math.ceil(max / paso) * paso);
+  const y = v => T + ph - (v / tope) * ph;
+  const bw = Math.min(24, Math.max(3, band * 0.68));
+  let s = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="${escapeAttr(opciones.aria)}">`;
+  for(let v = 0; v <= tope + paso / 2; v += paso){
+    s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="${L - 5}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end">${fmtEje(v, paso)}</text>`;
+  }
+  const cada = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(pw / (opciones.anchoEtq || 34)))));
+  let iMax = -1; cubos.forEach((c, i)=>{ if(c.total > 0 && (iMax < 0 || c.total > cubos[iMax].total)) iMax = i; });
+  cubos.forEach((c, i)=>{
+    const cx = L + band * (i + 0.5), x = cx - bw / 2;
+    const partes = c.partes.filter(p=>p.v > 0.0001);
+    let base = T + ph;
+    partes.forEach((p, k)=>{
+      const h = (p.v / tope) * ph, arriba = k === partes.length - 1;
+      let top = base - h, alto = h;
+      if(!arriba && h > 3){ top += 2; alto -= 2; } // aire de 2 px con el tramo de arriba
+      const hh = Math.max(alto, 1);
+      if(arriba){
+        const r = Math.min(4, bw / 2, hh);
+        s += `<path d="M${x.toFixed(1)} ${(top + hh).toFixed(1)}V${(top + r).toFixed(1)}Q${x.toFixed(1)} ${top.toFixed(1)} ${(x + r).toFixed(1)} ${top.toFixed(1)}H${(x + bw - r).toFixed(1)}Q${(x + bw).toFixed(1)} ${top.toFixed(1)} ${(x + bw).toFixed(1)} ${(top + r).toFixed(1)}V${(top + hh).toFixed(1)}Z" fill="${p.color}"/>`;
+      }else{
+        s += `<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" fill="${p.color}"/>`;
+      }
+      base -= h;
+    });
+    if(i === iMax && n > 1){ // solo el valor más alto lleva número
+      const t = 'Bs ' + (c.total >= 10000 ? Math.round(c.total).toLocaleString('es-BO') : String(Math.round(c.total)));
+      const tx = Math.min(W - R - 2, Math.max(L + 2, cx));
+      s += `<text class="val" x="${tx.toFixed(1)}" y="${(y(c.total) - 4).toFixed(1)}" text-anchor="${tx > W - 40 ? 'end' : (tx < L + 24 ? 'start' : 'middle')}">${t}</text>`;
+    }
+    if(i % cada === 0 || (i === n - 1 && (n - 1) % cada >= Math.ceil(cada / 2))) s += `<text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle">${escapeHtml(c.corto)}</text>`;
+    s += `<rect class="hit" tabindex="0" data-i="${i}" x="${(L + band * i).toFixed(1)}" y="${T}" width="${band.toFixed(1)}" height="${ph}" role="img" aria-label="${escapeAttr(c.aria)}"/>`;
+  });
+  s += '</svg>';
+  chartDatos.set(id, { cubos, W, L, band });
+  return s;
+}
+function pintarGrafico(id, html){
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(el._h === html) return; // si no cambió no se toca (así no parpadea el detalle mientras lo mirás)
+  el._h = html;
+  el.innerHTML = html + '<div class="chart-tip"></div>';
+  el.querySelectorAll('.hit').forEach(r=>{
+    const i = +r.dataset.i;
+    r.addEventListener('mouseenter', ()=>mostrarTip(id, i));
+    r.addEventListener('focus', ()=>mostrarTip(id, i));
+    r.addEventListener('click', e=>{ e.stopPropagation(); mostrarTip(id, i); });
+    r.addEventListener('mouseleave', ()=>ocultarTip(id));
+    r.addEventListener('blur', ()=>ocultarTip(id));
+  });
+}
+function mostrarTip(id, i){
+  const card = document.getElementById(id), d = chartDatos.get(id);
+  if(!card || !d || !d.cubos[i]) return;
+  const tip = card.querySelector('.chart-tip'), svg = card.querySelector('.chart-svg');
+  tip.innerHTML = d.cubos[i].tip; tip.style.display = 'block';
+  const cr = card.getBoundingClientRect(), sr = svg.getBoundingClientRect();
+  const cx = sr.left - cr.left + (d.L + d.band * (i + 0.5)) * (sr.width / d.W);
+  const left = Math.max(4, Math.min(cr.width - tip.offsetWidth - 4, cx - tip.offsetWidth / 2));
+  tip.style.left = left + 'px';
+  tip.style.top = Math.max(4, sr.top - cr.top + 6) + 'px';
+}
+function ocultarTip(id){ const t = document.querySelector('#' + id + ' .chart-tip'); if(t) t.style.display = 'none'; }
+document.addEventListener('click', e=>{ if(!e.target.closest || !e.target.closest('.chart-svg')) document.querySelectorAll('.chart-tip').forEach(t=>{ t.style.display = 'none'; }); });
+
+function resumenCubo(lineas){
+  const ids = new Set(); let total = 0, gan = 0, unid = 0;
+  lineas.forEach(s=>{ total += Number(s.total) || 0; gan += Number(s.ganancia) || 0; unid += Number(s.cantidad) || 0; ids.add(s.ventaId || s.id); });
+  return { total, gan, costo: total - gan, unid, ventas: ids.size };
+}
+function tipVentas(titulo, r){
+  return `<b>${escapeHtml(titulo)}</b><br><span class="sw" style="background:${CH.cap}"></span>Por mayor <b>Bs ${num2(r.costo)}</b><br><span class="sw" style="background:${CH.gan}"></span>Ganancia <b>${r.gan < 0 ? '−' : ''}Bs ${num2(Math.abs(r.gan))}</b><br>Total vendido <b>Bs ${num2(r.total)}</b><br>${textoVentas(r.ventas)} · ${r.unid} unid.`;
+}
+function graficoTiempo(vs, per){
+  const hoyK = claveDia(new Date().toISOString());
+  let primero = per.desde ? claveDia(per.desde.toISOString()) : null;
+  if(!primero){ vs.forEach(s=>{ const k = claveDia(s.fecha); if(k && (!primero || k < primero)) primero = k; }); }
+  const ultimo = per.hasta ? claveDia(new Date(per.hasta.getTime() - 1).toISOString()) : hoyK;
+  const f0 = fechaDeClave(primero), f1 = fechaDeClave(ultimo);
+  if(!f0 || !f1 || f1 < f0) return null;
+  const nDias = Math.round((f1 - f0) / 86400000) + 1;
+  if(nDias <= 1) return null;
+  const modo = nDias <= 31 ? 'dia' : (nDias <= 210 ? 'semana' : 'mes');
+  const claveDe = k=>{
+    if(modo === 'dia') return k;
+    const d = fechaDeClave(k);
+    if(modo === 'mes') return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // lunes de esa semana
+    return claveDia(d.toISOString());
+  };
+  const orden = [], grupos = new Map();
+  for(let d = new Date(f0); d <= f1; d.setDate(d.getDate() + 1)){ // todos los días, también los que no vendieron (para que el gráfico no engañe)
+    const k = claveDe(claveDia(d.toISOString()));
+    if(!grupos.has(k)){ grupos.set(k, []); orden.push(k); }
+  }
+  vs.forEach(s=>{ const k = claveDia(s.fecha); if(!k) return; const g = grupos.get(claveDe(k)); if(g) g.push(s); });
+  const cubos = orden.map(k=>{
+    const r = resumenCubo(grupos.get(k));
+    let corto, largo;
+    if(modo === 'dia'){ corto = nDias <= 14 ? diaCorto(k) : String(+k.slice(8)); largo = etiquetaDiaLarga(k); }
+    else if(modo === 'semana'){ const d = fechaDeClave(k); corto = `${d.getDate()}/${d.getMonth() + 1}`; largo = `Semana del ${d.getDate()}/${d.getMonth() + 1}`; }
+    else{ const [y, m] = k.split('-').map(Number); corto = nombreMesCorto(y, m - 1) + (y !== new Date().getFullYear() ? ' ' + String(y).slice(2) : ''); largo = nombreMesCorto(y, m - 1) + ' ' + y; }
+    const partes = r.gan >= 0 ? [{ v: r.costo, color: CH.cap }, { v: r.gan, color: CH.gan }] : [{ v: r.total, color: CH.cap }];
+    return { corto, largo, total: r.total, partes, r, tip: tipVentas(largo, r), aria: `${largo}: ${r.ventas ? 'total Bs ' + num2(r.total) + ', ganancia Bs ' + num2(r.gan) : 'sin ventas'}` };
+  });
+  const unidad = { dia: 'día', semana: 'semana', mes: 'mes' }[modo];
+  const mejor = cubos.reduce((m, c)=>(!m || c.total > m.total) ? c : m, null);
+  const html = `<div class="chart-tit">Ventas por ${unidad}</div>` +
+    `<div class="chart-sub">${mejor && mejor.total > 0 ? `Mejor ${unidad}: <b>${escapeHtml(mejor.largo)}</b> · Bs ${num2(mejor.total)}. ` : ''}${modo === 'dia' ? '' : `Cada barra junta ${modo === 'semana' ? 'una semana' : 'un mes'} de ventas. `}Tocá una barra para ver el detalle.</div>` +
+    `<div class="chart-leg"><span><i style="background:${CH.cap}"></i>Por mayor (capital)</span><span><i style="background:${CH.gan}"></i>Ganancia</span><span style="color:var(--text-dim)">alto de la barra = total vendido</span></div>` +
+    svgColumnas('chartTiempo', cubos, { aria: `Ventas por ${unidad}`, anchoEtq: modo === 'dia' && nDias <= 14 ? 44 : 30 }) +
+    tablaGrafico(['Período', 'Ventas', 'Total', 'Por mayor', 'Ganancia'], cubos.slice().reverse().slice(0, 62).map(c=>[c.largo, String(c.r.ventas), num2(c.r.total), num2(c.r.costo), num2(c.r.gan)]));
+  return html;
+}
+function graficoHoras(vs, per){
+  const porH = Array.from({ length: 24 }, ()=>[]);
+  vs.forEach(s=>{ const d = new Date(s.fecha); if(!isNaN(d)) porH[d.getHours()].push(s); });
+  const con = porH.map((l, h)=>l.length ? h : -1).filter(h=>h >= 0);
+  if(!con.length) return `<div class="chart-tit">Horas con más ventas</div><div class="empty-state">Sin ventas en este período</div>`;
+  let h0 = con[0], h1 = con[con.length - 1];
+  while(h1 - h0 < 4 && (h0 > 0 || h1 < 23)){ if(h0 > 0) h0--; if(h1 - h0 < 4 && h1 < 23) h1++; } // al menos 5 columnas
+  const cubos = [];
+  for(let h = h0; h <= h1; h++){
+    const r = resumenCubo(porH[h]);
+    const largo = `${String(h).padStart(2, '0')}:00 a ${String(h).padStart(2, '0')}:59`;
+    cubos.push({ corto: h + 'h', largo, total: r.total, partes: [{ v: r.total, color: CH.uno }], r,
+      tip: `<b>${largo}</b><br>Total vendido <b>Bs ${num2(r.total)}</b><br>${textoVentas(r.ventas)} · ${r.unid} unid.`,
+      aria: `${largo}: ${r.ventas ? 'Bs ' + num2(r.total) + ' en ' + textoVentas(r.ventas) : 'sin ventas'}` });
+  }
+  const mejor = cubos.reduce((m, c)=>(!m || c.total > m.total) ? c : m, null);
+  const unDia = periodoResumen === 'hoy' || periodoResumen === 'ayer';
+  return `<div class="chart-tit">Horas con más ventas</div>` +
+    `<div class="chart-sub">Hora más fuerte: <b>${escapeHtml(mejor.largo.slice(0, 5))}</b> · Bs ${num2(mejor.total)}. ${unDia ? 'Lo vendido en cada hora.' : 'Suma de todos los días del período, por hora.'}</div>` +
+    svgColumnas('chartHoras', cubos, { aria: 'Ventas por hora del día', anchoEtq: 24 }) +
+    tablaGrafico(['Hora', 'Ventas', 'Total'], cubos.map(c=>[c.largo.slice(0, 5), String(c.r.ventas), num2(c.r.total)]));
+}
+function graficoPago(vs){
+  const sumar = f=>vs.filter(f).reduce((a, s)=>a + (Number(s.total) || 0), 0);
+  const ef = sumar(s=>s.pago === 'efectivo'), qr = sumar(s=>s.pago === 'qr'), sin = sumar(s=>s.pago !== 'efectivo' && s.pago !== 'qr');
+  const tot = ef + qr + sin;
+  if(!(tot > 0)) return `<div class="chart-tit">Cómo te pagan</div><div class="empty-state">Sin ventas en este período</div>`;
+  const filas = [['Efectivo', ef, CH.ef], ['QR', qr, CH.qr], ['Sin método registrado', sin, CH.sin]].filter(f=>f[1] > 0);
+  return `<div class="chart-tit">Cómo te pagan</div><div class="chart-sub">Del total vendido, cuánto entró en efectivo y cuánto por QR.</div>` +
+    `<div class="pay-bar" role="img" aria-label="${escapeAttr(filas.map(f=>`${f[0]} ${Math.round(f[1] / tot * 100)}%`).join(', '))}">${filas.map(f=>`<span style="width:${(f[1] / tot * 100).toFixed(2)}%;background:${f[2]}"></span>`).join('')}</div>` +
+    `<div class="pay-rows">${filas.map(f=>`<div class="prw"><span><span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:${f[2]}"></span>${f[0]}</span><span><b>Bs ${num2(f[1])}</b> · ${(f[1] / tot * 100).toFixed(0)}%</span></div>`).join('')}</div>`;
+}
+function renderGraficos(vs, per){
+  const t = graficoTiempo(vs, per);
+  document.getElementById('chartTiempo').style.display = t ? '' : 'none';
+  if(t) pintarGrafico('chartTiempo', t);
+  pintarGrafico('chartHoras', graficoHoras(vs, per));
+  pintarGrafico('chartPago', graficoPago(vs));
+}
+// El mismo tramo del período anterior (hoy → ayer hasta esta hora, semana → semana pasada hasta el mismo momento, etc.)
+function periodoAnterior(p, per){
+  const ahora = new Date();
+  if(p === 'hoy'){ const d = new Date(per.desde); d.setDate(d.getDate() - 1); const h = new Date(ahora); h.setDate(h.getDate() - 1); return { desde: d, hasta: h, etq: 'ayer a esta hora' }; }
+  if(p === 'ayer'){ const d = new Date(per.desde); d.setDate(d.getDate() - 1); return { desde: d, hasta: per.desde, etq: 'el día anterior' }; }
+  if(p === 'semana'){ const d = new Date(per.desde); d.setDate(d.getDate() - 7); const h = new Date(ahora); h.setDate(h.getDate() - 7); return { desde: d, hasta: h, etq: 'la semana pasada (mismo tramo)' }; }
+  if(p === 'mes'){
+    const y = ahora.getFullYear(), m = ahora.getMonth() - 1;
+    const dias = new Date(y, m + 1, 0).getDate();
+    return { desde: new Date(y, m, 1), hasta: new Date(y, m, Math.min(ahora.getDate(), dias), ahora.getHours(), ahora.getMinutes(), 59), etq: 'el mes pasado (mismo tramo)' };
+  }
+  if(p === 'rango' && per.desde && per.hasta){ const len = per.hasta - per.desde; return { desde: new Date(per.desde - len), hasta: per.desde, etq: 'el período anterior' }; }
+  return null;
+}
+function comparar(actual, previo, etq, nombre){
+  const bs = n=>'Bs ' + num2(Math.abs(n));
+  if(Math.abs(actual - previo) < 0.005) return `<span class="cmp igual">= igual que ${etq}</span>`;
+  if(previo <= 0) return `<span class="cmp igual">${etq}: ${previo === 0 ? 'sin ' + nombre : bs(previo)}</span>`;
+  const pct = Math.round(Math.abs(actual - previo) / previo * 100);
+  return actual > previo ? `<span class="cmp up">▲ ${pct}% más que ${etq} (${bs(previo)})</span>` : `<span class="cmp down">▼ ${pct}% menos que ${etq} (${bs(previo)})</span>`;
+}
 function renderSummary(){
   const per = limitesPeriodo(periodoResumen);
   const vs = ventasDelPeriodo(periodoResumen);
@@ -4004,10 +4234,18 @@ function renderSummary(){
   const bs = n => 'Bs ' + num2(n);
   const tarjeta = (label, valor, sub, estilo)=>`<div class="stat-card"><div class="stat-label">${label}</div><div class="stat-value"${estilo ? ` style="${estilo}"` : ''}>${valor}</div>${sub ? `<div class="stat-sub">${sub}</div>` : ''}</div>`;
 
+  let cmpIng = '', cmpGan = '';
+  const ant = periodoAnterior(periodoResumen, per);
+  if(ant){
+    const pv = sales.filter(s=>{ const t = new Date(s.fecha); return !isNaN(t) && t >= ant.desde && t < ant.hasta; });
+    const pIng = pv.reduce((a, s)=>a + (Number(s.total) || 0), 0), pGan = pv.reduce((a, s)=>a + (Number(s.ganancia) || 0), 0);
+    cmpIng = comparar(totalRevenue, pIng, ant.etq, 'ventas');
+    cmpGan = comparar(totalProfit, pGan, ant.etq, 'ganancia');
+  }
   document.getElementById('summaryStats').innerHTML =
-    tarjeta(`Ingresos · ${per.label}`, bs(totalRevenue), 'lo que entró por ventas') +
+    tarjeta(`Ingresos · ${per.label}`, bs(totalRevenue), 'lo que entró por ventas' + cmpIng) +
     tarjeta(`Total por mayor · ${per.label}`, bs(totalCostoMayor), 'lo que costó lo que vendiste') +
-    tarjeta(`Ganancia · ${per.label}`, bs(totalProfit), 'ingresos − total por mayor', 'color:var(--ok)') +
+    tarjeta(`Ganancia · ${per.label}`, bs(totalProfit), 'ingresos − total por mayor' + cmpGan, 'color:var(--ok)') +
     tarjeta('Margen', margen.toFixed(1) + '%', `de cada Bs 100 vendidos, Bs ${margen.toFixed(0)} son ganancia`) +
     tarjeta('Ventas', String(nVentas), 'ventas registradas') +
     tarjeta('Unidades vendidas', String(totalUnits), `${nVentas ? (totalUnits / nVentas).toFixed(1) : '0'} por venta`) +
@@ -4032,6 +4270,7 @@ function renderSummary(){
     tarjetaPago('Cobrado por QR', qr) +
     (sin.length ? tarjetaPago('Sin método registrado', sin) : '');
 
+  renderGraficos(vs, per);
   const vacioVentas = periodoResumen === 'todo' ? 'Sin ventas todavía' : 'Sin ventas en este periodo';
   const porProd = new Map();
   vs.forEach(s=>{
