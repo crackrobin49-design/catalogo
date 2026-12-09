@@ -734,6 +734,16 @@
   .rango-box{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
   .rango-box .field{ margin-bottom:0; }
 
+  .top-row.prod{ padding:8px 12px; gap:10px; }
+  .pr-thumb{ width:52px; height:52px; border-radius:6px; background:var(--surface2); flex:none; overflow:hidden; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:0.5rem; color:var(--text-dim); text-align:center; }
+  .pr-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .pr-thumb.zoomable{ cursor:zoom-in; }
+  .pr-info{ flex:1; min-width:0; }
+  .pr-cod{ font-family:var(--font-mono); font-size:0.72rem; color:var(--copper); font-weight:700; letter-spacing:0.02em; }
+  .pr-nom{ font-size:0.88rem; line-height:1.25; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .top-row.prod .top-qty{ text-align:right; white-space:nowrap; max-width:34%; }
+  .lista-mas{ display:flex; gap:8px; flex-wrap:wrap; margin-top:2px; }
+  .lista-mas .btn{ flex:1; min-width:150px; padding:11px 12px; font-size:0.84rem; }
   /* Medidor de espacio */
   .meter{ height:12px; border-radius:999px; background:var(--surface2); overflow:hidden; margin:8px 0; border:1px solid var(--line); }
   .meter > span{ display:block; height:100%; background:var(--ok); min-width:2px; }
@@ -1419,6 +1429,7 @@ let lbContexto = '';         // 'ventas' (muestra el botón de agregar) o 'catal
 let ventaVisibles = [];      // ids dibujados en el buscador de ventas / en el catálogo
 let catalogoVisibles = [];
 let restockVisibles = [];        // ids de los productos que se ven en el panel de Reposición
+let resumenListas = new Map(); // listas del Resumen: id del contenedor → { filas, mostrar, inicial, vacio, ids }
 let histVisibles = [];           // ids de los productos que se ven en el Historial (para pasar de una foto a otra)
 let catalogoFiltro = 'todos';    // filtro rápido del Catálogo
 let anuladas = [];               // registro de ventas anuladas: se guarda DENTRO de 'ventas', en el mismo guardado en que se borra la venta
@@ -1434,7 +1445,7 @@ let registrandoVenta = false;   // evita registrar la misma venta dos veces con 
 let guardandoProducto = false; // evita que un doble toque en "Guardar" cree el producto dos veces
 let procesandoImagen = null;   // promesa mientras se prepara la foto elegida
 let imgToken = 0;              // cambia al abrir/cerrar el formulario: una foto que llega tarde no se aplica a otro producto
-const VERSION = '1.11-firebase';
+const VERSION = '1.12-firebase';
 
 const esperar = ms => new Promise(r=>setTimeout(r, ms));
 // Deja que la pantalla se repinte (barra de avance) sin colgarse si la pestaña está en segundo plano
@@ -2945,7 +2956,8 @@ function mostrarImagenLb(){
   btn.textContent = p.stock <= 0 ? 'Sin stock' : '+ Agregar a la venta';
 }
 function verImagen(id, contexto){
-  const ids = (contexto === 'ventas' ? ventaVisibles : (contexto === 'repo' ? restockVisibles : (contexto === 'historial' ? histVisibles : catalogoVisibles))).filter(i=>{ const p = products.find(x=>x.id === i); return p && p.imagen; });
+  const idsResumen = String(contexto).indexOf('resumen:') === 0 ? (resumenListas.get(String(contexto).slice(8)) || { ids: [] }).ids : null;
+  const ids = (idsResumen ? idsResumen : contexto === 'ventas' ? ventaVisibles : contexto === 'repo' ? restockVisibles : (contexto === 'historial' ? histVisibles : catalogoVisibles)).filter(i=>{ const p = products.find(x=>x.id === i); return p && p.imagen; });
   lbLista = ids.includes(id) ? ids : [id];
   lbIdx = lbLista.indexOf(id);
   lbContexto = contexto;
@@ -3814,6 +3826,43 @@ async function onDiasAlertaChange(v){
   showToast(`Aviso desde los ${n} días sin venderse`);
 }
 
+// ---------- Listas de productos del Resumen: foto + código + nombre ----------
+// Se agrupa por producto (no por nombre: hay productos distintos con el mismo nombre)
+function infoDeVenta(s){
+  const p = s.productId ? products.find(x=>x.id === s.productId) : null;
+  return { id: p ? p.id : '', nombre: p ? p.nombre : (s.productNombre || '—'), codigo: p ? p.codigo : (s.productCodigo || ''), foto: !!(p && p.imagen) };
+}
+function filaProducto(info, rank, derecha, alerta){
+  const pid = info.id ? escapeAttr(info.id) : '';
+  return { id: info.id && info.foto ? info.id : '', html: `<div class="top-row prod"><span class="top-rank"${alerta ? ' style="color:var(--danger)"' : ''}>${rank}</span>` +
+    ((info.id && info.foto) ? `<div class="pr-thumb zoomable" data-lista-foto="${pid}" title="Ver foto grande"><img data-pid="${pid}" alt="" decoding="async"></div>` : '<div class="pr-thumb">sin foto</div>') +
+    `<div class="pr-info"><div class="pr-cod">${info.codigo ? escapeHtml(info.codigo) : 'sin código'}</div><div class="pr-nom">${escapeHtml(info.nombre)}</div></div><span class="top-qty">${derecha}</span></div>` };
+}
+function definirLista(id, filas, inicial, vacio){
+  const antes = resumenListas.get(id);
+  resumenListas.set(id, { filas, inicial, vacio, mostrar: antes ? Math.max(antes.mostrar, inicial) : inicial, ids: [] });
+  pintarLista(id);
+}
+function pintarLista(id){
+  const L = resumenListas.get(id), el = document.getElementById(id);
+  if(!L || !el) return;
+  if(!L.filas.length){ el.innerHTML = `<div class="empty-state">${L.vacio}</div>`; L.ids = []; return; }
+  const n = Math.min(L.mostrar, L.filas.length), quedan = L.filas.length - n;
+  const botones = (quedan > 0 ? `<button class="btn" onclick="masLista('${id}')">Ver ${Math.min(25, quedan)} producto${Math.min(25, quedan) === 1 ? '' : 's'} más (quedan ${quedan})</button>` : '') +
+    (n > L.inicial ? `<button class="btn btn-ghost" onclick="menosLista('${id}')">Mostrar menos</button>` : '');
+  el.innerHTML = L.filas.slice(0, n).map(f=>f.html).join('') + (botones ? `<div class="lista-mas">${botones}</div>` : '');
+  L.ids = L.filas.slice(0, n).map(f=>f.id).filter(Boolean);
+  // Las fotos se ponen después de dibujar (el texto aparece enseguida)
+  const porId = new Map(products.filter(p=>p.imagen).map(p=>[p.id, p.imagen]));
+  el.querySelectorAll('img[data-pid]').forEach(im=>{ const src = porId.get(im.dataset.pid); if(src) im.src = src; });
+  el.querySelectorAll('[data-lista-foto]').forEach(d=>{ d.onclick = ()=>verImagen(d.dataset.listaFoto, 'resumen:' + id); });
+}
+function masLista(id){ const L = resumenListas.get(id); if(!L) return; L.mostrar += 25; pintarLista(id); }
+function menosLista(id){
+  const L = resumenListas.get(id); if(!L) return;
+  L.mostrar = L.inicial; pintarLista(id);
+  const el = document.getElementById(id); if(el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+}
 function renderSummary(){
   const per = limitesPeriodo(periodoResumen);
   const vs = ventasDelPeriodo(periodoResumen);
@@ -3870,30 +3919,22 @@ function renderSummary(){
     tarjetaPago('Cobrado por QR', qr) +
     (sin.length ? tarjetaPago('Sin método registrado', sin) : '');
 
-  const byProduct = {};
+  const vacioVentas = periodoResumen === 'todo' ? 'Sin ventas todavía' : 'Sin ventas en este periodo';
+  const porProd = new Map();
   vs.forEach(s=>{
-    byProduct[s.productNombre] = (byProduct[s.productNombre]||0) + s.cantidad;
+    const k = s.productId || ((s.productNombre || '') + '|' + (s.productCodigo || ''));
+    if(!porProd.has(k)) porProd.set(k, { info: infoDeVenta(s), qty: 0, gan: 0 });
+    const o = porProd.get(k); o.qty += s.cantidad; o.gan += s.ganancia;
   });
-  const ranked = Object.entries(byProduct).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  const topEl = document.getElementById('topProducts');
-  topEl.innerHTML = ranked.length ? ranked.map(([name,qty],i)=>`
-    <div class="top-row"><span class="top-rank">${i+1}</span><span class="top-name">${escapeHtml(name)}</span><span class="top-qty">${qty} und.</span></div>
-  `).join('') : `<div class="empty-state">${periodoResumen === 'todo' ? 'Sin ventas todavía' : 'Sin ventas en este periodo'}</div>`;
+  const listaProd = [...porProd.values()];
+  definirLista('topProducts', listaProd.slice().sort((a, b)=>b.qty - a.qty || b.gan - a.gan).map((o, i)=>filaProducto(o.info, i + 1, `${o.qty} und.`)), 5, vacioVentas);
 
-  const masFila = n => `<div class="empty-state" style="padding:10px;">y ${n} más</div>`; // con cientos de productos las listas se cortan
-  const low = products.filter(p=>p.stock<=3).sort((a,b)=>a.stock-b.stock);
-  const lowEl = document.getElementById('lowStock');
-  lowEl.innerHTML = low.length ? low.slice(0, 12).map(p=>`
-    <div class="top-row"><span class="top-rank" style="color:var(--danger)">!</span><span class="top-name">${escapeHtml(p.nombre)}</span><span class="top-qty">${p.stock} und.</span></div>
-  `).join('') + (low.length > 12 ? masFila(low.length - 12) : '') : '<div class="empty-state">Todo el stock está bien</div>';
+  const masFila = n => `<div class="empty-state" style="padding:10px;">y ${n} más</div>`; // con cientos de días las listas se cortan
+  const low = products.filter(p=>p.stock<=3).sort((a,b)=>a.stock-b.stock || String(a.nombre).localeCompare(String(b.nombre), 'es', { numeric: true }));
+  definirLista('lowStock', low.map(p=>filaProducto({ id: p.id, nombre: p.nombre, codigo: p.codigo, foto: !!p.imagen }, '!', p.stock <= 0 ? 'Agotado' : `${p.stock} und.`, true)), 8, 'Todo el stock está bien');
 
   // Productos que más ganancia dejaron en el periodo
-  const byProfit = {};
-  vs.forEach(s=>{ byProfit[s.productNombre] = (byProfit[s.productNombre]||0) + s.ganancia; });
-  const rankedG = Object.entries(byProfit).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  document.getElementById('topGanancia').innerHTML = rankedG.length ? rankedG.map(([name,g],i)=>`
-    <div class="top-row"><span class="top-rank">${i+1}</span><span class="top-name">${escapeHtml(name)}</span><span class="top-qty">+Bs ${g.toFixed(2)}</span></div>
-  `).join('') : `<div class="empty-state">${periodoResumen === 'todo' ? 'Sin ventas todavía' : 'Sin ventas en este periodo'}</div>`;
+  definirLista('topGanancia', listaProd.slice().sort((a, b)=>b.gan - a.gan).map((o, i)=>filaProducto(o.info, i + 1, `+Bs ${o.gan.toFixed(2)}`)), 5, vacioVentas);
 
   // Ventas día por día (solo cuando el periodo abarca más de un día)
   const porDiaMap = new Map();
@@ -3939,9 +3980,7 @@ function renderSummary(){
     .filter(x=>x.r && x.r.alerta)
     .sort((a,b)=>b.r.dias - a.r.dias);
   document.getElementById('sinVentaTitulo').textContent = `Sin venderse hace ${config.diasAlerta} días o más`;
-  document.getElementById('sinVenta').innerHTML = estancados.length ? estancados.slice(0, 15).map(({p, r})=>`
-    <div class="top-row"><span class="top-rank" style="color:var(--danger)">!</span><span class="top-name">${escapeHtml(p.nombre)}</span><span class="top-qty">${r.dias} días</span></div>
-  `).join('') + (estancados.length > 15 ? masFila(estancados.length - 15) : '') : `<div class="empty-state">Ningún producto lleva ${config.diasAlerta} días o más sin venderse</div>`;
+  definirLista('sinVenta', estancados.map(({p, r})=>filaProducto({ id: p.id, nombre: p.nombre, codigo: p.codigo, foto: !!p.imagen }, '!', `${r.dias} días`, true)), 8, `Ningún producto lleva ${config.diasAlerta} días o más sin venderse`);
 
   document.getElementById('btnExportarXlsx').textContent = `Descargar Excel: ${per.label}`;
   document.getElementById('btnExportar').textContent = `Descargar simple (CSV): ${per.label}`;
