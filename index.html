@@ -898,6 +898,24 @@
     .main{ padding-bottom:104px; }
     .toast{ bottom:88px; right:12px; }
   }
+
+  .atajos{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  .atajos .btn{ flex:1 1 200px; font-size:1.02rem; min-height:52px; }
+  .modal.modal-lista{ width:520px; max-width:94vw; }
+  .modal-lista .ancho{ width:100%; margin-top:10px; }
+  .lista-ayuda{ color:var(--text-dim); font-size:0.95rem; margin:8px 0; line-height:1.4; }
+  .compra{ display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .compra input[type=checkbox]{ width:28px; height:28px; flex:none; accent-color:var(--copper); }
+  .compra input[type=number]{ width:66px; flex:none; text-align:center; font-size:1.2rem; font-weight:700; padding:10px 4px; }
+  .compra img, .compra .sinfoto{ width:48px; height:48px; border-radius:6px; object-fit:cover; flex:none; display:flex; align-items:center; justify-content:center; background:var(--surface2); }
+  .compra-txt, .pedido-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; overflow-wrap:anywhere; }
+  .compra-txt span, .pedido-txt span{ font-size:0.85rem; color:var(--text-dim); }
+  .compra-txt em{ color:var(--danger); font-style:normal; font-weight:700; }
+  .compra-txt .color-row{ display:flex; }
+  .compra-total{ font-size:1.1rem; margin:14px 0 4px; }
+  .compra-total small{ display:block; font-size:0.85rem; color:var(--text-dim); margin-top:4px; }
+  .pedido{ display:flex; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .pedido .btn{ flex:none; padding:8px 12px; }
 </style>
 </head>
 <body>
@@ -938,6 +956,7 @@
         <input type="text" id="catalogoSearch" placeholder="Ej: moto, gooseneck, HB-1003…" oninput="catalogoMostrar=40; renderProducts()" autocomplete="off">
       </div>
       <div class="chips" id="catalogoFiltros"></div>
+      <div class="atajos"><button type="button" class="btn" onclick="abrirCompras()">🛍️ Lista de compras</button><button type="button" class="btn" onclick="abrirPedidos()">🙋 Me pidieron y no tenía</button></div>
       <div class="field">
         <label>Ordenar por</label>
         <select id="catalogoOrden" onchange="catalogoOrden=this.value; catalogoMostrar=40; renderProducts()">
@@ -973,6 +992,7 @@
       </div>
 
       <div class="sec-title" style="margin-top:8px;">Vender</div>
+      <div class="atajos"><button type="button" class="btn" onclick="abrirPedidos()">🙋 Me pidieron y no tenía</button></div>
       <div class="field">
         <label>Buscar producto (nombre, categoría o código)</label>
         <input type="text" id="ventaSearch" placeholder="Ej: moto, gooseneck, HB-1003…" oninput="ventaMostrar=30; renderVentaSearch()" autocomplete="off">
@@ -1306,6 +1326,28 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="comprasOverlay">
+  <div class="modal modal-lista">
+    <h3>🛍️ Lista de compras</h3>
+    <p class="lista-ayuda">Lo que se está acabando. Cambiá el número si querés traer más o menos.</p>
+    <div id="comprasLista"></div>
+    <div class="compra-total" id="comprasTotal"></div>
+    <button type="button" class="btn btn-primary ancho" onclick="enviarCompras()">Enviar por WhatsApp</button>
+    <button type="button" class="btn ancho" onclick="copiarCompras()">Copiar la lista</button>
+    <button type="button" class="btn ancho" onclick="cerrarModalLista('comprasOverlay')">Cerrar</button>
+  </div>
+</div>
+<div class="modal-overlay" id="pedidosOverlay">
+  <div class="modal modal-lista">
+    <h3>🙋 Me pidieron y no tenía</h3>
+    <label for="pedidoTexto">¿Qué te pidieron?</label>
+    <input type="text" id="pedidoTexto" maxlength="80" autocomplete="off" placeholder="Ej: cargador para moto" onkeydown="if(event.key==='Enter'){ event.preventDefault(); anotarPedido(); }">
+    <button type="button" class="btn btn-primary ancho" onclick="anotarPedido()">Anotar</button>
+    <div id="pedidosLista"></div>
+    <button type="button" class="btn ancho" onclick="cerrarModalLista('pedidosOverlay')">Cerrar</button>
+  </div>
+</div>
+
 <!-- Productos repetidos: elegir con cuál quedarse (va antes del cuadro de confirmación para que este quede por encima) -->
 <div class="modal-overlay" id="repetidosOverlay">
   <div class="modal">
@@ -1361,6 +1403,7 @@
     <div class="lb-meta" id="lbMeta"></div>
     <div class="lb-precio" id="lbPrecio"></div>
     <button class="btn btn-primary" id="lbAgregar" style="margin-top:12px;" onclick="agregarDesdeImagen()">+ Agregar a la venta</button>
+    <button class="btn btn-primary" id="lbEditar" style="margin-top:12px; min-width:220px; font-size:1.15rem; display:none;" onclick="editarDesdeImagen()">✏️ Editar</button>
   </div>
   <button class="lb-nav lb-next" id="lbNext" onclick="event.stopPropagation(); navegarImagen(1)" aria-label="Siguiente">›</button>
 </div>
@@ -1597,7 +1640,7 @@ let registrandoVenta = false;   // evita registrar la misma venta dos veces con 
 let guardandoProducto = false; // evita que un doble toque en "Guardar" cree el producto dos veces
 let procesandoImagen = null;   // promesa mientras se prepara la foto elegida
 let imgToken = 0;              // cambia al abrir/cerrar el formulario: una foto que llega tarde no se aplica a otro producto
-const VERSION = '1.16-firebase';
+const VERSION = '1.17-firebase';
 
 const esperar = ms => new Promise(r=>setTimeout(r, ms));
 // Deja que la pantalla se repinte (barra de avance) sin colgarse si la pestaña está en segundo plano
@@ -3171,6 +3214,141 @@ function searchProducts(query){
   return scored.map(x=>x.p);
 }
 
+// ---------- Editar desde la foto grande ----------
+function editarDesdeImagen(){
+  const id = lbLista[lbIdx];
+  if(!products.some(x=>x.id === id)) return;
+  cerrarImagen();
+  openProductModal(id);
+}
+function cerrarModalLista(id){ document.getElementById(id).classList.remove('active'); }
+
+// ---------- Me pidieron y no tenía (clave 'pedidos') ----------
+let pedidos = [];
+function limpiarPedidos(arr){
+  if(!Array.isArray(arr)) return [];
+  return arr.filter(e=>e && typeof e === 'object' && typeof e.id === 'string' && /^[\w-]{1,60}$/.test(e.id) && typeof e.texto === 'string' && e.texto.trim())
+    .map(e=>({ id:e.id, texto:e.texto.trim().slice(0, 80), fecha: typeof e.fecha === 'string' ? e.fecha : new Date().toISOString(), hecho: !!e.hecho, t: Number(e.t) || 0 }));
+}
+// Se suma lo de los dos celulares: nada se pisa; de cada anotación gana el cambio más nuevo
+function unirPedidos(a, b){
+  const m = new Map();
+  [...a, ...b].forEach(e=>{ const v = m.get(e.id); if(!v || e.t > v.t) m.set(e.id, e); });
+  return [...m.values()];
+}
+async function cargarPedidos(){
+  const r = await leerClave('pedidos');
+  if(r.ok && r.value){ try{ pedidos = unirPedidos(pedidos, limpiarPedidos(JSON.parse(r.value).items)); }catch(e){} }
+  return r.ok;
+}
+let colaPedidos = Promise.resolve();
+function guardarPedidos(){
+  colaPedidos = colaPedidos.then(async ()=>{
+    try{
+      if(!(await cargarPedidos())) throw new Error('sin lectura');
+      await guardarClave('pedidos', JSON.stringify({ rev: Date.now(), items: pedidos }));
+    }catch(e){ showToast('No se pudo guardar. Revisá el internet y probá otra vez.'); }
+  });
+  return colaPedidos;
+}
+function pedidosAgrupados(){
+  const g = new Map();
+  pedidos.filter(e=>!e.hecho).forEach(e=>{
+    const k = normalizeText(e.texto).replace(/\s+/g, ' ').trim();
+    const x = g.get(k) || { texto:e.texto, ids:[], ultima:'' };
+    x.ids.push(e.id); if(e.fecha > x.ultima) x.ultima = e.fecha;
+    g.set(k, x);
+  });
+  return [...g.values()].sort((a,b)=>b.ids.length - a.ids.length || (a.ultima < b.ultima ? 1 : -1));
+}
+function renderPedidos(){
+  const el = document.getElementById('pedidosLista');
+  const g = pedidosAgrupados();
+  const html = g.length ? g.map((x,i)=>`<div class="pedido"><div class="pedido-txt"><b>${escapeHtml(x.texto)}</b><span>${x.ids.length === 1 ? '1 vez' : x.ids.length + ' veces'}</span></div><button type="button" class="btn" onclick="otraVezPedido(${i})" aria-label="Me lo pidieron otra vez">+1</button><button type="button" class="btn" onclick="traidoPedido(${i})">✓ Ya lo traje</button></div>`).join('') : '<p class="lista-ayuda">Todavía no anotaste nada.</p>';
+  if(el.dataset.html !== html){ el.dataset.html = html; el.innerHTML = html; }
+}
+function sumarPedido(texto){
+  pedidos.push({ id: cryptoId(), texto: texto.slice(0, 80), fecha: new Date().toISOString(), hecho:false, t: Date.now() });
+  renderPedidos();
+  return guardarPedidos();
+}
+function anotarPedido(){
+  const inp = document.getElementById('pedidoTexto');
+  const texto = inp.value.trim();
+  if(!texto){ inp.focus(); return; }
+  inp.value = '';
+  sumarPedido(texto);
+  showToast('Anotado: ' + texto);
+}
+function otraVezPedido(i){ const x = pedidosAgrupados()[i]; if(x) sumarPedido(x.texto); }
+function traidoPedido(i){
+  const x = pedidosAgrupados()[i];
+  if(!x) return;
+  showConfirm(`¿Sacar "${x.texto}" de la lista?`, ()=>{
+    pedidos = pedidos.map(e=>x.ids.includes(e.id) ? { ...e, hecho:true, t: Date.now() } : e);
+    renderPedidos();
+    guardarPedidos();
+  }, 'Sí, ya lo traje', { titulo:'Ya lo traje' });
+}
+let relojPedidos = null;
+async function abrirPedidos(){
+  document.getElementById('pedidosOverlay').classList.add('active');
+  renderPedidos();
+  await cargarPedidos(); renderPedidos();
+  clearInterval(relojPedidos);
+  relojPedidos = setInterval(async ()=>{
+    if(!document.getElementById('pedidosOverlay').classList.contains('active')){ clearInterval(relojPedidos); return; }
+    await cargarPedidos(); renderPedidos();
+  }, 4000);
+}
+
+// ---------- Lista de compras ----------
+let compras = [];
+// Alcanzar para 2 semanas según lo vendido en los últimos 30 días; lo que casi no queda también entra
+function calcularCompras(){
+  const ahora = Date.now(), dia = 86400000;
+  const primera = sales.reduce((m,s)=>Math.min(m, Date.parse(s.fecha) || ahora), ahora);
+  const ventana = Math.min(30, Math.max(7, Math.ceil((ahora - primera) / dia)));
+  const vendidos = {};
+  sales.forEach(s=>{ if(ahora - (Date.parse(s.fecha) || 0) <= 30*dia) vendidos[s.productId] = (vendidos[s.productId] || 0) + (Number(s.cantidad) || 0); });
+  return products.map(p=>{
+    const v = vendidos[p.id] || 0, stock = Math.max(0, Number(p.stock) || 0);
+    const cant = Math.max(Math.ceil(v / ventana * 14) - stock, stock <= 3 ? 4 - stock : 0);
+    return { p, vendidos:v, stock, cant, marcado: v > 0, dura: v ? stock / (v / ventana) : 9999 };
+  }).filter(x=>x.cant > 0).sort((a,b)=>b.marcado - a.marcado || a.dura - b.dura || a.stock - b.stock || String(a.p.nombre).localeCompare(String(b.p.nombre)));
+}
+async function abrirCompras(){
+  compras = calcularCompras();
+  const el = document.getElementById('comprasLista');
+  el.innerHTML = compras.length ? compras.map((x,i)=>`<div class="compra"><input type="checkbox" ${x.marcado ? 'checked' : ''} onchange="compras[${i}].marcado=this.checked; totalCompras()" aria-label="Incluir ${escapeAttr(x.p.nombre)}">${x.p.imagen ? `<img src="${x.p.imagen}" alt="">` : '<span class="sinfoto">📦</span>'}<div class="compra-txt"><b>${escapeHtml(x.p.nombre)}</b><span>${x.p.codigo ? escapeHtml(x.p.codigo) + ' · ' : ''}${x.stock ? 'quedan ' + x.stock : '<em>no queda</em>'} · vendiste ${x.vendidos}</span>${coloresHtml(x.p)}</div><input type="number" min="1" step="1" inputmode="numeric" value="${x.cant}" oninput="compras[${i}].cant=Math.max(0, parseInt(this.value)||0); totalCompras()" aria-label="Cuántos traer"></div>`).join('') : '<p class="lista-ayuda">No hay nada por acabarse. 👍</p>';
+  totalCompras();
+  document.getElementById('comprasOverlay').classList.add('active');
+  await cargarPedidos(); totalCompras();
+}
+function totalCompras(){
+  const m = compras.filter(x=>x.marcado && x.cant > 0);
+  const n = pedidosAgrupados().length;
+  document.getElementById('comprasTotal').innerHTML = `Vas a gastar aprox. <b>Bs ${m.reduce((a,x)=>a + x.cant * (Number(x.p.costo) || 0), 0).toFixed(2)}</b>${n ? `<small>Al enviar también va${n === 1 ? '' : 'n'} ${n} cosa${n === 1 ? '' : 's'} que te pidieron.</small>` : ''}`;
+}
+// El texto que se manda no lleva precios: puede ir al proveedor
+function textoCompras(){
+  const m = compras.filter(x=>x.marcado && x.cant > 0).map(x=>`• ${x.cant} x ${x.p.nombre}${x.p.codigo ? ' (' + x.p.codigo + ')' : ''}`);
+  const g = pedidosAgrupados().map(x=>`• ${x.texto}`);
+  if(!m.length && !g.length) return '';
+  return ['LISTA DE COMPRAS', ...m, ...(g.length ? ['', 'Me pidieron:', ...g] : [])].join('\n');
+}
+function enviarCompras(){
+  const t = textoCompras();
+  if(!t){ showToast('No hay nada marcado'); return; }
+  window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
+}
+async function copiarCompras(){
+  const t = textoCompras();
+  if(!t){ showToast('No hay nada marcado'); return; }
+  try{ await navigator.clipboard.writeText(t); showToast('Lista copiada'); }
+  catch(e){ showToast('No se pudo copiar. Usá "Enviar por WhatsApp".'); }
+}
+
 // ---------- Foto grande ----------
 function mostrarImagenLb(){
   const p = products.find(x=>x.id === lbLista[lbIdx]);
@@ -3185,6 +3363,7 @@ function mostrarImagenLb(){
   document.getElementById('lbPrev').style.display = document.getElementById('lbNext').style.display = lbLista.length > 1 ? '' : 'none';
   const btn = document.getElementById('lbAgregar');
   btn.style.display = lbContexto === 'ventas' ? '' : 'none';
+  document.getElementById('lbEditar').style.display = lbContexto === 'catalogo' ? '' : 'none';
   btn.disabled = p.stock <= 0;
   btn.textContent = p.stock <= 0 ? 'Sin stock' : '+ Agregar a la venta';
 }
@@ -3211,6 +3390,7 @@ function verImagenFormulario(){
   document.getElementById('lbCount').textContent = '';
   document.getElementById('lbPrev').style.display = document.getElementById('lbNext').style.display = 'none';
   document.getElementById('lbAgregar').style.display = 'none';
+  document.getElementById('lbEditar').style.display = 'none';
   document.getElementById('lightbox').classList.add('active');
 }
 function navegarImagen(d){
@@ -5058,6 +5238,7 @@ async function exportBackup(sinFotosOk){
       ventas: sales,
       anuladas: unirPorId(anuladas, cambiosLog.filter(e=>e.tipo === 'anulacion')),
       cambios: cambiosLog.filter(e=>e.tipo !== 'anulacion'),
+      pedidos: (await cargarPedidos(), pedidos),
       ajustes: { diasAlerta: config.diasAlerta, vendedores: (config.vendedores || []).slice() }
     };
     const texto = JSON.stringify(data);
@@ -5241,7 +5422,7 @@ function normalizarRespaldo(d){
   const cambiosR = (Array.isArray(d.cambios) ? d.cambios : []).map(limpiarEntradaControl).filter(Boolean);
   return {
     ok: true,
-    productos, ventas, diasAlerta, vendedores: vendedoresR, anuladas: anuladasR, cambios: cambiosR,
+    productos, ventas, diasAlerta, vendedores: vendedoresR, pedidos: limpiarPedidos(d.pedidos), anuladas: anuladasR, cambios: cambiosR,
     fecha: fechaResp,
     appVersion: textoOr(d.appVersion, ''),
     versionArchivo: Number(d.version) || 1,
@@ -5389,6 +5570,7 @@ async function restoreBackup(norm){
     if(norm.fecha) cambios.ultimoRespaldo = norm.fecha; // estos datos son justo los de ese respaldo
     if(Object.keys(cambios).length) await updateConfig(cambios);
 
+    if(norm.pedidos.length){ pedidos = unirPedidos(pedidos, norm.pedidos); await guardarPedidos(); } // se suman a los que ya hay
     registrarCambios([...norm.cambios, { tipo:'restauracion', fechaRespaldo: norm.fecha || null, productos: products.length, ventas: sales.length, antesProductos: productosAntes.length, antesVentas: ventasAntes.length }]);
     cart = []; cartPago = null; ventasVisibles = 50; catalogoMostrar = 40; ventaMostrar = 30;
     renderAll();
